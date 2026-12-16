@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NIKAL SOFTWARE _ SUDARSHAN ATOLE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style id="dynamicPrintPageStyle">
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 8mm;
+      }
+    }
+  </style>
+  <style>
+    * {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #065f46;
+      border-radius: 4px;
+    }
+    .mark-input:focus {
+      outline: 2px solid #059669;
+      background-color: #ecfdf5;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .overflow-x-auto, .max-h-\[600px\], .max-h-\[560px\], .max-h-\[550px\], .max-h-\[520px\] {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+      table {
+        width: 100% !important;
+        font-size: 8.5pt !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        padding: 3px 4px !important;
+        border: 1px solid #1e293b !important;
+      }
+      .print-page-break {
+        page-break-after: always;
+        break-after: page;
+      }
+      .print-page-break:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .report-card-box {
+        box-shadow: none !important;
+        border: 1.5px solid #000 !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+        width: 100% !important;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      body.print-legal .report-card-box {
+        min-height: 315mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      body.print-a4 .report-card-box {
+        min-height: 272mm;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden">
+    <div id="toastMsg" class="bg-emerald-950 text-white px-5 py-3 rounded-xl shadow-2xl border border-amber-400 text-sm font-semibold flex items-center gap-2"></div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div id="confirmModal" class="no-print fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-lg font-bold text-slate-900 mb-2">खात्री करा</h3>
+      <p id="confirmBody" class="text-sm text-slate-600 mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold">रद्द करा</button>
+        <button id="confirmYesBtn" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">होय, पुढे जा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bulk Student Upload Modal -->
+  <div id="bulkModal" class="no-print fixed inset-0 bg-slate-900/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b pb-3">
+        <h3 class="text-lg font-bold text-emerald-950">📥 एकत्रित विद्यार्थी यादी अपलोड करा (Bulk Student Upload)</h3>
+        <button onclick="closeBulkModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="text-xs text-slate-600 space-y-1.5 bg-emerald-50 p-3 rounded-xl border border-emerald-200">
+        <p class="font-bold text-emerald-900">१. CSV फाईल निवडा किंवा खालील बॉक्समध्ये Excel मधून थेट कॉपी-पेस्ट करा:</p>
+        <p>रकाने क्रम: <code class="bg-white px-1.5 py-0.5 rounded border font-bold">परीक्षा_क्रमांक, विद्यार्थ्याचे_पूर्ण_नाव, प्रवर्ग(0=खुला/1=मागास), लिंग(B/G)</code></p>
+        <p>उदाहरण: <code class="bg-white px-1.5 py-0.5 rounded border">101, तनया सुदर्शन आटोळे, 0, G</code> किंवा फक्त नाव टाइप केले तरी क्रमांक आपोआप तयार होतील.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label class="px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+          📂 CSV फाईल निवडा (.csv / .txt)
+          <input type="file" id="bulkCsvFile" accept=".csv,.txt" class="hidden" onchange="handleBulkCsvFile(event)">
+        </label>
+        <button onclick="downloadSampleCSV()" class="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300">
+          📄 नमुना CSV डाउनलोड करा
+        </button>
+        <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 ml-auto">
+          <input type="checkbox" id="bulkReplaceMode" class="rounded text-emerald-600">
+          सध्याची यादी बदलून नवीन यादी भरा (Replace)
+        </label>
+      </div>
+      <textarea id="bulkTextArea" rows="7" placeholder="येथे Excel मधून विद्यार्थी यादी पेस्ट करा...&#10;101, तनया, 0, G&#10;102, करण, 0, B" class="w-full p-3 rounded-xl border border-slate-300 text-xs font-mono focus:border-emerald-600 focus:outline-none"></textarea>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeBulkModal()" class="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">रद्द करा</button>
+        <button onclick="processBulkStudents()" class="px-5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">✅ विद्यार्थी यादी समाविष्ट करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Locked Software Identity Top Bar (Screen Only) -->
+  <div id="lockedBrandTopBar" class="no-print bg-amber-400 text-emerald-950 px-4 py-1.5 text-xs font-extrabold flex flex-wrap items-center justify-between gap-2 border-b border-amber-500 select-none">
+    <div class="flex items-center gap-2">
+      <span id="lockedBrandTitleTop" class="bg-emerald-950 text-amber-300 px-3 py-0.5 rounded-full tracking-wider uppercase shadow-xs">NIKAL SOFTWARE _ SUDARSHAN ATOLE</span>
+      <span>• महाराष्ट्र राज्य शालेय निकाल प्रणाली (इ. १ ली ते १२ वी शासन परिपत्रकानुसार)</span>
+    </div>
+    <div class="text-emerald-950 font-bold">
+      Created by Sudarshan Atole | MO NO. 9860706173
+    </div>
+  </div>
+
+  <!-- Institutional Top Header (Screen Only) -->
+  <header class="no-print bg-gradient-to-r from-emerald-950 via-emerald-900 to-teal-900 text-white shadow-lg border-b-4 border-amber-500">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-xl bg-white p-1 border-2 border-amber-400 flex items-center justify-center shrink-0 shadow-md overflow-hidden">
+          <img id="hdrLeftLogo" src="" alt="संस्था लोगो" class="w-full h-full object-contain">
+        </div>
+        <div>
+          <p id="hdrSanstha" class="text-xs font-semibold text-amber-300 tracking-wide"></p>
+          <h1 id="hdrSchool" class="text-lg sm:text-xl font-extrabold tracking-tight text-white"></h1>
+          <p id="hdrSub" class="text-xs text-emerald-200 mt-0.5"></p>
+        </div>
+        <div id="hdrRightLogoWrap" class="hidden sm:flex w-14 h-14 rounded-xl bg-white p-1 border-2 border-amber-400 items-center justify-center shrink-0 shadow-md overflow-hidden">
+          <img id="hdrRightLogo" src="" alt="शाळा चिन्ह" class="w-full h-full object-contain">
+        </div>
+      </div>
+
+      <!-- Data Utility Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openBulkModal()" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-emerald-950 text-xs font-extrabold shadow transition flex items-center gap-1.5">
+          <span>📥</span> बल्क विद्यार्थी अपलोड
+        </button>
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-xs font-semibold text-emerald-50 transition flex items-center gap-1.5">
+          <span>📊</span> CSV निर्यात
+        </button>
+        <button onclick="exportJSON()" class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-xs font-semibold text-emerald-50 transition flex items-center gap-1.5">
+          <span>💾</span> बॅकअप (JSON)
+        </button>
+        <label class="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-xs font-semibold text-emerald-50 transition flex items-center gap-1.5 cursor-pointer">
+          <span>📂</span> रिस्टोअर
+          <input type="file" id="jsonFileInput" accept=".json" class="hidden" onchange="importJSON(event)">
+        </label>
+        <button onclick="confirmLoadDemoData()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 border border-teal-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+          <span>🔄</span> नमुना डेटा
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <nav class="bg-emerald-950/90 border-t border-emerald-800/80">
+      <div class="max-w-7xl mx-auto px-2 sm:px-4 flex overflow-x-auto gap-1 py-1.5" id="navTabs">
+        <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">🏠 डॅशबोर्ड</button>
+        <button data-tab="schoolSetup" onclick="switchTab('schoolSetup')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">⚙️ शाळा, लोगो व प्रिंट सेटअप</button>
+        <button data-tab="examSetup" onclick="switchTab('examSetup')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">📝 परीक्षा, विषय व श्रेणी रचना</button>
+        <button data-tab="studentsTab" onclick="switchTab('studentsTab')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">🧑‍🎓 विद्यार्थी यादी (Add/Bulk)</button>
+        <button data-tab="markEntry" onclick="switchTab('markEntry')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">✏️ गुण नोंदणी (Exam-wise)</button>
+        <button data-tab="examResult" onclick="switchTab('examResult')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">📊 परीक्षानिहाय निकालतक्ता</button>
+        <button data-tab="consolidated" onclick="switchTab('consolidated')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">📘 संकलित वार्षिक निकाल</button>
+        <button data-tab="reportCards" onclick="switchTab('reportCards')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">📄 स्वतंत्र निकाल कार्ड प्रिंट</button>
+        <button data-tab="summary" onclick="switchTab('summary')" class="nav-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap transition">📈 निकाल गोषवारा</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-6">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">सध्या निवडलेला निकाल विभाग</span>
+          <h2 id="dashActiveTitle" class="text-base sm:text-lg font-extrabold text-slate-900"></h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs font-bold text-slate-600">परीक्षा निवडा:</label>
+          <select id="dashExamSelect" onchange="syncExamSelection(this.value)" class="px-3.5 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/50 text-sm font-bold text-emerald-950 focus:outline-none"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="kpiGrid"></div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950 flex items-center gap-2">
+              <span>🔍</span> झटपट विद्यार्थी निकाल तपासणी (Quick Lookup)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">निवडलेल्या परीक्षेचा किंवा वार्षिक संकलित निकाल तपासा व स्वतंत्र प्रगतीपत्रक प्रिंट करा</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="quickLookupSelect" onchange="renderQuickLookup()" class="px-3.5 py-2 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 text-sm font-semibold text-slate-800 focus:outline-none min-w-[240px]"></select>
+            <button onclick="openSelectedMarksheet()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow transition">
+              📄 निकाल कार्ड उघडा →
+            </button>
+          </div>
+        </div>
+        <div id="quickLookupResult" class="mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <h3 id="dashSubjTableTitle" class="text-base font-bold text-emerald-950 mb-3 flex items-center gap-2"></h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-emerald-900 text-white">
+                  <th class="p-2.5 rounded-tl-lg">विषय</th>
+                  <th class="p-2.5 text-center">प्रविष्ठ</th>
+                  <th class="p-2.5 text-center">उत्तीर्ण</th>
+                  <th class="p-2.5 text-center">निकाल %</th>
+                  <th class="p-2.5 text-center">सरासरी</th>
+                  <th class="p-2.5 text-center">कमाल</th>
+                  <th class="p-2.5 text-center rounded-tr-lg">किमान</th>
+                </tr>
+              </thead>
+              <tbody id="dashSubjectTable" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold text-emerald-950 mb-1 flex items-center gap-2">
+              <span>📊</span> विषयनिहाय उत्तीर्णता व सरासरी आलेख
+            </h3>
+            <p class="text-xs text-slate-500 mb-4">हिरवा स्तंभ: उत्तीर्ण टक्केवारी (%) • सोनेरी स्तंभ: सरासरी टक्केवारी (%)</p>
+          </div>
+          <div class="w-full overflow-x-auto flex justify-center">
+            <canvas id="subjectChart" width="440" height="260" class="max-w-full h-auto"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SCHOOL, LOGO & PRINT SETUP ==================== -->
+    <section id="tab-schoolSetup" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- School & Class Details -->
+        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-emerald-950">🏫 शाळा माहिती, इयत्ता, स्वाक्षरी व प्रिंट पर्याय</h2>
+            <button onclick="saveSchoolMeta()" class="px-4 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">✅ माहिती जतन करा</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">संस्थेचे / मंडळाचे नाव</label>
+              <input id="metaSanstha" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-600 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">शाळेचे / महाविद्यालयाचे पूर्ण नाव व पत्ता</label>
+              <input id="metaSchool" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-600 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">शैक्षणिक वर्ष</label>
+              <input id="metaYear" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-600 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">शाळेचा UDISE / इंडेक्स क्रमांक (ऐच्छिक)</label>
+              <input id="metaIndexNo" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-600 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">इयत्ता निवडा (१ ली ते १२ वी)</label>
+              <select id="metaStdSelect" onchange="onStandardPresetPrompt()" class="w-full px-3 py-2 rounded-lg border-2 border-emerald-600 bg-emerald-50/40 font-bold text-emerald-950 focus:outline-none">
+                <option value="इयत्ता १ ली">इयत्ता १ ली (प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता २ री">इयत्ता २ री (प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ३ री">इयत्ता ३ री (प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ४ थी">इयत्ता ४ थी (प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ५ वी">इयत्ता ५ वी (उच्च प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ६ वी">इयत्ता ६ वी (उच्च प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ७ वी">इयत्ता ७ वी (उच्च प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ८ वी">इयत्ता ८ वी (उच्च प्राथमिक - CCE अ-१ ते ई श्रेणी)</option>
+                <option value="इयत्ता ९ वी">इयत्ता ९ वी (माध्यमिक पॅटर्न - A ते E श्रेणी)</option>
+                <option value="इयत्ता १० वी">इयत्ता १० वी (SSC पॅटर्न - Best of 5 व श्रेणी)</option>
+                <option value="इयत्ता ११ वी (कला)">इयत्ता ११ वी - कला शाखा (Arts - HSC पॅटर्न)</option>
+                <option value="इयत्ता ११ वी (वाणिज्य)">इयत्ता ११ वी - वाणिज्य शाखा (Commerce - HSC पॅटर्न)</option>
+                <option value="इयत्ता ११ वी (विज्ञान)">इयत्ता ११ वी - विज्ञान शाखा (Science - HSC पॅटर्न)</option>
+                <option value="इयत्ता १२ वी (कला)">इयत्ता १२ वी - कला शाखा (HSC Arts)</option>
+                <option value="इयत्ता १२ वी (वाणिज्य)">इयत्ता १२ वी - वाणिज्य शाखा (HSC Commerce)</option>
+                <option value="इयत्ता १२ वी (विज्ञान)">इयत्ता १२ वी - विज्ञान शाखा (HSC Science)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">तुकडी (Division)</label>
+              <input id="metaDiv" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-emerald-600 focus:outline-none">
+            </div>
+
+            <!-- Signature Role Selection Box -->
+            <div class="sm:col-span-2 bg-emerald-50/70 p-3.5 rounded-xl border border-emerald-200 space-y-2.5">
+              <p class="text-xs font-extrabold text-emerald-950">✍️ निकाल कार्डावर खालील स्वाक्षरी रकाने निवडा (जे निवडाल तेच कार्डवर प्रिंट होईल):</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer mb-1.5">
+                    <input type="checkbox" id="sigShowClassTeacher" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                    १. वर्गशिक्षक स्वाक्षरी दाखवा
+                  </label>
+                  <input id="metaClassTeacher" type="text" placeholder="वर्गशिक्षकाचे नाव" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs">
+                </div>
+
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer mb-1.5">
+                    <input type="checkbox" id="sigShowChecker" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                    २. तपासणीस (Checker) स्वाक्षरी दाखवा
+                  </label>
+                  <input id="metaCheckerName" type="text" placeholder="तपासणीस शिक्षकाचे नाव (ऐच्छिक)" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs">
+                </div>
+
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer mb-1.5">
+                    <input type="checkbox" id="sigShowSupervisor" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                    ३. पर्यवेक्षक (Supervisor) स्वाक्षरी दाखवा
+                  </label>
+                  <input id="metaSupervisorName" type="text" placeholder="पर्यवेक्षकाचे नाव (ऐच्छिक)" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs">
+                </div>
+
+                <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+                  <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer mb-1.5">
+                    <input type="checkbox" id="sigShowHead" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                    ४. प्रमुख स्वाक्षरी दाखवा (मुख्याध्यापक / प्राचार्य)
+                  </label>
+                  <select id="metaHeadRole" onchange="saveSchoolMeta()" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs font-bold bg-white">
+                    <option value="मुख्याध्यापक">मुख्याध्यापक</option>
+                    <option value="प्राचार्य">प्राचार्य</option>
+                    <option value="प्रभारी मुख्याध्यापक">प्रभारी मुख्याध्यापक</option>
+                    <option value="प्रभारी प्राचार्य">प्रभारी प्राचार्य</option>
+                  </select>
+                </div>
+              </div>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 pt-1 cursor-pointer">
+                <input type="checkbox" id="sigShowParent" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                पालक स्वाक्षरी रकाना देखील समाविष्ट करा
+              </label>
+            </div>
+
+            <!-- Reopening Notice & Grade Table Visibility Options -->
+            <div class="sm:col-span-2 bg-amber-50/70 p-3.5 rounded-xl border border-amber-300 space-y-3">
+              <p class="text-xs font-extrabold text-amber-950">📌 निकाल कार्डावरील विशेष सूचना (Note) व श्रेणी तक्ता पर्याय:</p>
+
+              <div class="flex flex-wrap items-center gap-4">
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="optShowGradeTable" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                  निकाल कार्डावर श्रेणी तक्ता (Grade Table) छापावा
+                </label>
+
+                <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                  <input type="checkbox" id="optShowNote" onchange="saveSchoolMeta()" class="rounded text-emerald-600">
+                  निकाल कार्डावर शाळा सुरू होण्याची विशेष सूचना (Note) छापावी
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white p-2.5 rounded-lg border border-amber-200">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">उन्हाळी सुट्टीनंतर इयत्ता / वर्ग (उदा. इयत्ता १० वी)</label>
+                  <input id="noteNextClass" type="text" placeholder="उदा. पुढील वर्गात / इयत्ता १० वी" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">शाळा सुरू होण्याचा दिनांक (उदा. १५ जून २०२६)</label>
+                  <input id="noteReopenDate" type="text" placeholder="उदा. १५/०६/२०२६" class="w-full px-2.5 py-1 rounded border border-slate-300 text-xs">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">सूचना मजकूर (आवश्यकतेनुसार संपादित करा)</label>
+                  <input id="noteCustomText" type="text" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-xs font-semibold text-slate-800">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- One-Click Standard Template Loader -->
+          <div class="p-3.5 rounded-xl bg-emerald-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-amber-300">महाराष्ट्र शासन परिपत्रक निकाल व श्रेणी आराखडा (इ. १ ली ते १२ वी)</p>
+              <p class="text-[11px] text-emerald-100">निवडलेल्या इयत्तेनुसार विषय, गुणदान व शासनमान्य श्रेणी तक्ता आपोआप सेट करण्यासाठी बटण दाबा.</p>
+            </div>
+            <button onclick="applyStandardTemplate(document.getElementById('metaStdSelect').value)" class="px-3.5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 text-xs font-extrabold shrink-0 shadow">
+              ⚡ शासन आराखडा लागू करा
+            </button>
+          </div>
+        </div>
+
+        <!-- Logo & Page Size Customization Panel -->
+        <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base font-bold text-emerald-950">🖼️ शाळेचा लोगो व कागद आकार (A4 / Legal Print)</h2>
+            <p class="text-xs text-slate-500">निकाल कार्ड A4 किंवा Legal पानावर योग्य आकारात व्यवस्थित प्रिंट होण्यासाठी सेटिंग निवडा.</p>
+          </div>
+
+          <!-- Paper Size & Orientation Setting -->
+          <div class="p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/60 space-y-2.5">
+            <p class="text-xs font-extrabold text-emerald-950">🖨️ निकाल कार्ड प्रिंट कागद आकार (Paper Size):</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-300 cursor-pointer text-xs font-bold">
+                <input type="radio" name="paperSizeRadio" value="A4" onchange="setPaperSize('A4')">
+                <span>A4 आकार (210 × 297 mm)</span>
+              </label>
+              <label class="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-300 cursor-pointer text-xs font-bold">
+                <input type="radio" name="paperSizeRadio" value="LEGAL" onchange="setPaperSize('LEGAL')">
+                <span>Legal आकार (216 × 356 mm)</span>
+              </label>
+            </div>
+            <p class="text-[11px] text-emerald-800">
+              निवडलेल्या कागद आकारानुसार प्रत्येक विद्यार्थ्याचे निकाल कार्ड नेमक्या १ पानावर पूर्ण बसून प्रिंट होईल.
+            </p>
+          </div>
+
+          <!-- Left Logo -->
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+            <p class="text-xs font-bold text-slate-800">१. मुख्य संस्था / शाळा लोगो (डावी बाजू)</p>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-white border border-slate-300 p-1 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="previewLeftLogo" src="" alt="डावा लोगो" class="w-full h-full object-contain">
+              </div>
+              <div class="space-y-2 flex-1">
+                <label class="inline-block px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                  📤 नवीन लोगो अपलोड करा
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadLogoImage(event, 'left')">
+                </label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button onclick="setBuiltInLogo('left', 'maharashtra')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-emerald-50 text-[11px] font-semibold">🏛️ महाराष्ट्र शासन चिन्ह</button>
+                  <button onclick="setBuiltInLogo('left', 'vidya')" class="px-2 py-1 rounded bg-white border border-slate-300 hover:bg-emerald-50 text-[11px] font-semibold">📖 ज्ञानदीप लोगो</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Logo -->
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 space-y-3">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold text-slate-800">२. उजवीकडील चिन्ह / फोटो (ऐच्छिक)</p>
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 cursor-pointer">
+                <input type="checkbox" id="toggleRightLogo" onchange="toggleRightLogoVisibility()" class="rounded text-emerald-600">
+                दाखवा / लपवा
+              </label>
+            </div>
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-xl bg-white border border-slate-300 p-1 flex items-center justify-center overflow-hidden shrink-0">
+                <img id="previewRightLogo" src="" alt="उजवा लोगो" class="w-full h-full object-contain">
+              </div>
+              <div class="space-y-2 flex-1">
+                <label class="inline-block px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer">
+                  📤 उजवा लोगो / फोटो निवडा
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadLogoImage(event, 'right')">
+                </label>
+                <button onclick="clearRightLogo()" class="block px-2.5 py-1 rounded bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold">उजवा लोगो काढा</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: EXAM, SUBJECT & GRADING CONFIGURATION ==================== -->
+    <section id="tab-examSetup" class="tab-panel hidden space-y-6">
+      <!-- Government Circular Grading Verification Box -->
+      <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-700 p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <h2 class="text-base font-extrabold text-emerald-950">📜 महाराष्ट्र शासन परिपत्रकानुसार इयत्तानिहाय श्रेणी पद्धती (१ ली ते १२ वी)</h2>
+            <p class="text-xs text-slate-600">सध्या निवडलेली इयत्ता: <strong id="gradeRuleStdLabel" class="text-emerald-900"></strong></p>
+          </div>
+          <label class="flex items-center gap-2 text-xs font-bold bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 cursor-pointer">
+            <input type="checkbox" id="optShowGradeTable2" onchange="syncGradeTableToggle(this.checked)" class="rounded text-emerald-600">
+            निकाल कार्डावर श्रेणी तक्ता छापावा
+          </label>
+        </div>
+        <div id="govtGradeRuleDetails" class="text-xs text-slate-800"></div>
+      </div>
+
+      <!-- Part A: Exams Management -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-emerald-950">🗓️ परीक्षांचे प्रकार, नावे व गुण योजना (चाचणी, सत्र १, सत्र २, संकलित)</h2>
+            <p class="text-xs text-slate-500">प्रत्येक परीक्षेचे नाव, कमाल गुण व वार्षिक संकलित निकालात समाविष्ट करायचे का ते ठरवा.</p>
+          </div>
+          <button onclick="addExam()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow self-start">
+            ➕ नवीन परीक्षा जोडा
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-emerald-900 text-white">
+                <th class="p-2.5 text-center w-12">क्र.</th>
+                <th class="p-2.5 text-left">परीक्षेचे नाव (उदा. घटक चाचणी १, सत्र १, सत्र २)</th>
+                <th class="p-2.5 text-center w-36">परीक्षा प्रकार</th>
+                <th class="p-2.5 text-center w-32">कमाल गुण स्केल<br><span class="text-[10px] font-normal text-amber-300">(उदा. 20, 50, 100)</span></th>
+                <th class="p-2.5 text-center w-36">वार्षिक संकलितमध्ये<br>समाविष्ट करा</th>
+                <th class="p-2.5 text-center w-24">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="examConfigBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Part B: Subjects & Marks Structure -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-emerald-950">📚 विषय व गुणविभागणी रचना (लेखी / तोंडी / प्रात्यक्षिक / श्रेणी)</h2>
+            <p class="text-xs text-slate-500">तुमच्या इयत्तेनुसार विषयांची नावे, कमाल गुण व प्रकार (अंक किंवा श्रेणी) सहज बदला.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-900 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+              <input type="checkbox" id="enableBestOf5" onchange="toggleBestOf5()" class="rounded text-emerald-600">
+              SSC Best of 5 लागू करा (६ पैकी सर्वोत्तम ५ विषय)
+            </label>
+            <button onclick="addSubject()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow">
+              ➕ नवीन विषय जोडा
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-emerald-900 text-white">
+                <th class="p-2.5 text-center w-12">क्र.</th>
+                <th class="p-2.5 text-left">विषयाचे नाव</th>
+                <th class="p-2.5 text-center w-36">मूल्यांकन पद्धत</th>
+                <th class="p-2.5 text-center w-28">लेखी / भाग १<br><span class="text-[10px] font-normal text-amber-300">(कमाल गुण)</span></th>
+                <th class="p-2.5 text-center w-28">तोंडी / प्रात्य.<br><span class="text-[10px] font-normal text-amber-300">(कमाल गुण)</span></th>
+                <th class="p-2.5 text-center w-24">एकूण गुण<br><span class="text-[10px] font-normal text-amber-300">(१०० प्रमाण)</span></th>
+                <th class="p-2.5 text-left w-44">विषय शिक्षक</th>
+                <th class="p-2.5 text-center w-20">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="subjectConfigBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: STUDENT ROSTER (ADD & BULK) ==================== -->
+    <section id="tab-studentsTab" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950">🧑‍🎓 विद्यार्थी पटनोंदणी यादी (Add Single / Bulk Upload)</h2>
+            <p class="text-xs text-slate-500">एक-एक विद्यार्थी जोडा किंवा Excel/CSV मधून संपूर्ण वर्गाची यादी एका क्लिकमध्ये अपलोड करा.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="rosterSearchInput" oninput="renderRosterTable()" type="text" placeholder="नाव किंवा क्रमांक शोधा..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm">
+            <button onclick="openBulkModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-extrabold shadow flex items-center gap-1.5">
+              <span>📥</span> Bulk यादी अपलोड करा
+            </button>
+            <button onclick="addNewStudent()" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow flex items-center gap-1.5">
+              <span>➕</span> नवीन विद्यार्थी जोडा
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Single Student Add Bar -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 items-end">
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-emerald-950 mb-1">परीक्षा क्रमांक</label>
+            <input id="quickAddRoll" type="text" placeholder="उदा. 101" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-[11px] font-bold text-emerald-950 mb-1">विद्यार्थ्याचे पूर्ण नाव</label>
+            <input id="quickAddName" type="text" placeholder="उदा. तनया सुदर्शन आटोळे" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] font-bold text-emerald-950 mb-1">प्रवर्ग</label>
+            <select id="quickAddCat" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="0">खुला (0)</option>
+              <option value="1">मागासवर्गीय (1)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-1">
+            <label class="block text-[11px] font-bold text-emerald-950 mb-1">लिंग</label>
+            <select id="quickAddGen" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white font-semibold">
+              <option value="B">B (मुलगा)</option>
+              <option value="G">G (मुलगी)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <button onclick="quickAddStudentSubmit()" class="w-full py-1.5 px-3 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow">
+              + यादीत टाका
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-[520px] border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead class="sticky top-0 bg-emerald-900 text-white z-10">
+              <tr>
+                <th class="p-2.5 text-center w-14">अ.क्र.</th>
+                <th class="p-2.5 text-left w-32">परीक्षा क्रमांक</th>
+                <th class="p-2.5 text-left">विद्यार्थ्याचे पूर्ण नाव</th>
+                <th class="p-2.5 text-center w-36">प्रवर्ग</th>
+                <th class="p-2.5 text-center w-28">लिंग</th>
+                <th class="p-2.5 text-center w-24">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="rosterTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: MARK ENTRY (EXAM-WISE) ==================== -->
+    <section id="tab-markEntry" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950">✏️ परीक्षानिहाय व विषयनिहाय गुण नोंदणी</h2>
+            <p class="text-xs text-slate-500">गुण टाइप करा किंवा गैरहजर असल्यास <code class="bg-slate-100 px-1.5 py-0.5 rounded font-bold text-rose-600">AB</code> लिहा. इयत्तेच्या नियमानुसार श्रेणी आपोआप ठरवली जाईल.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">परीक्षा निवडा</label>
+              <select id="entryExamSelect" onchange="syncExamSelection(this.value)" class="px-3 py-1.5 rounded-xl border-2 border-amber-500 bg-amber-50/40 text-xs sm:text-sm font-bold text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">विषय निवडा</label>
+              <select id="entrySubjectSelect" onchange="renderMarkEntryGrid()" class="px-3 py-1.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/40 text-xs sm:text-sm font-bold text-emerald-950"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="entryBannerInfo" class="mt-3 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex flex-wrap justify-between gap-2"></div>
+
+        <div class="overflow-x-auto mt-4 max-h-[550px] border border-slate-200 rounded-xl">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead id="markEntryHead" class="sticky top-0 bg-emerald-900 text-white z-10"></thead>
+            <tbody id="markEntryBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: EXAM-WISE RESULT SHEET ==================== -->
+    <section id="tab-examResult" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print:shadow-none print:border-none print:p-0">
+        <div id="examResultLetterhead"></div>
+
+        <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950">📊 स्वतंत्र परीक्षानिहाय निकालतक्ता (चाचणी / सत्र १ / सत्र २)</h2>
+            <p class="text-xs text-slate-500">निवडलेल्या परीक्षेचा स्वतंत्र गुणतक्ता, टक्केवारी, श्रेणी व गुणवत्ता क्रमांक</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="resultSheetExamSelect" onchange="syncExamSelection(this.value)" class="px-3 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-50/40 text-xs sm:text-sm font-bold text-emerald-950"></select>
+            <input id="examResultSearch" oninput="renderExamResultTable()" type="text" placeholder="नाव किंवा क्रमांक..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm">
+            <select id="examResultFilter" onchange="renderExamResultTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold">
+              <option value="ALL">सर्व विद्यार्थी</option>
+              <option value="PASS">उत्तीर्ण (Pass)</option>
+              <option value="FAIL">अनुत्तीर्ण (Fail)</option>
+              <option value="AB">गैरहजर (AB)</option>
+            </select>
+            <button onclick="printSheetSection()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow">🖨️ निकालतक्ता प्रिंट करा</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-4 max-h-[600px] border border-slate-200 rounded-xl print:mt-2 print:border-none print:rounded-none">
+          <table class="w-full text-xs border-collapse whitespace-nowrap">
+            <thead id="examResultHead" class="sticky top-0 bg-emerald-950 text-white z-10"></thead>
+            <tbody id="examResultBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: CONSOLIDATED ANNUAL RESULT ==================== -->
+    <section id="tab-consolidated" class="tab-panel hidden space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print:shadow-none print:border-none print:p-0">
+        <div id="consolidatedLetterhead"></div>
+
+        <div class="no-print flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-emerald-950">📘 एकत्रित वार्षिक संकलित निकाल नोंदवही (Consolidated Result)</h2>
+            <p class="text-xs text-slate-500">वार्षिक संकलितमध्ये निवडलेल्या सर्व परीक्षांची एकत्रित बेरीज, सरासरी, Best of 5 (लागू असल्यास) व अंतिम निकाल</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="consolidatedSearch" oninput="renderConsolidatedTable()" type="text" placeholder="नाव किंवा क्रमांक..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm">
+            <select id="consolidatedFilter" onchange="renderConsolidatedTable()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold">
+              <option value="ALL">सर्व विद्यार्थी</option>
+              <option value="PASS">उत्तीर्ण (Pass)</option>
+              <option value="FAIL">अनुत्तीर्ण (Fail)</option>
+            </select>
+            <button onclick="printSheetSection()" class="px-3.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow">🖨️ वार्षिक निकाल प्रिंट करा</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-4 max-h-[600px] border border-slate-200 rounded-xl print:mt-2 print:border-none print:rounded-none">
+          <table class="w-full text-xs border-collapse whitespace-nowrap">
+            <thead id="consolidatedHead" class="sticky top-0 bg-emerald-950 text-white z-10"></thead>
+            <tbody id="consolidatedBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: SEPARATE REPORT CARDS PRINT ==================== -->
+    <section id="tab-reportCards" class="tab-panel hidden space-y-5">
+      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">१. परीक्षा निवडा</label>
+              <select id="cardExamSelect" onchange="renderReportCards()" class="px-3 py-2 rounded-lg border-2 border-amber-500 bg-amber-50/40 text-xs sm:text-sm font-bold text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">२. विद्यार्थी निवडा</label>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changeCardStudent(-1)" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">◀</button>
+                <select id="cardStudentSelect" onchange="renderReportCards()" class="px-3 py-2 rounded-lg border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-950 min-w-[200px]"></select>
+                <button onclick="changeCardStudent(1)" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">▶</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500">३. कागद आकार (Page Size)</label>
+              <select id="cardPaperSizeSelect" onchange="setPaperSize(this.value)" class="px-3 py-2 rounded-lg border-2 border-emerald-700 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-950">
+                <option value="A4">A4 आकार (Portrait)</option>
+                <option value="LEGAL">Legal आकार (Portrait)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="printSingleCard()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow">
+              🖨️ हे स्वतंत्र निकाल कार्ड प्रिंट करा
+            </button>
+            <button onclick="printAllCards()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-bold shadow">
+              📚 सर्व विद्यार्थ्यांचे निकाल कार्ड प्रिंट करा
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Inline Toggles on Report Card Tab -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-50 px-3.5 py-2 rounded-xl border border-emerald-200 text-xs">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="flex items-center gap-1.5 font-bold text-emerald-950 cursor-pointer">
+              <input type="checkbox" id="cardToggleGradeTable" onchange="syncGradeTableToggle(this.checked)" class="rounded text-emerald-600">
+              श्रेणी तक्ता कार्डवर छापावा
+            </label>
+            <label class="flex items-center gap-1.5 font-bold text-emerald-950 cursor-pointer">
+              <input type="checkbox" id="cardToggleNote" onchange="syncNoteToggle(this.checked)" class="rounded text-emerald-600">
+              उन्हाळी सुट्टीनंतर शाळा सुरू होण्याची सूचना (Note) छापावी
+            </label>
+          </div>
+          <button onclick="switchTab('schoolSetup')" class="text-emerald-800 underline font-bold hover:text-emerald-950">
+            स्वाक्षरी रकाने / तारीख संपादित करा →
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Card Render Container -->
+      <div id="reportCardsContainer" class="space-y-8"></div>
+    </section>
+
+    <!-- ==================== TAB 9: SUMMARY & MERIT LIST ==================== -->
+    <section id="tab-summary" class="tab-panel hidden space-y-6">
+      <div id="summaryLetterhead"></div>
+
+      <div class="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <h2 class="text-base sm:text-lg font-bold text-emerald-950">📈 निकाल गोषवारा व गुणवत्ता यादी</h2>
+          <select id="summaryExamSelect" onchange="syncExamSelection(this.value)" class="px-3 py-1.5 rounded-lg border-2 border-emerald-600 bg-emerald-50/40 text-xs sm:text-sm font-bold text-emerald-950"></select>
+        </div>
+        <button onclick="printSheetSection()" class="px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold shadow">🖨️ गोषवारा प्रिंट करा</button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print:shadow-none print:border-none print:p-0">
+        <h3 class="text-sm font-bold text-emerald-900 mb-3">१. विषयनिहाय निकाल विश्लेषण</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-emerald-900 text-white">
+                <th class="p-2.5 border border-emerald-800 text-left">विषय</th>
+                <th class="p-2.5 border border-emerald-800 text-center">प्रविष्ठ</th>
+                <th class="p-2.5 border border-emerald-800 text-center">उत्तीर्ण</th>
+                <th class="p-2.5 border border-emerald-800 text-center">अनुत्तीर्ण</th>
+                <th class="p-2.5 border border-emerald-800 text-center">गैरहजर</th>
+                <th class="p-2.5 border border-emerald-800 text-center">शेकडा निकाल</th>
+                <th class="p-2.5 border border-emerald-800 text-left">विषयात प्रथम विद्यार्थी</th>
+                <th class="p-2.5 border border-emerald-800 text-left">विषय शिक्षक</th>
+              </tr>
+            </thead>
+            <tbody id="summarySubjectBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print:shadow-none print:border-none print:p-0">
+          <h3 class="text-sm font-bold text-emerald-900 mb-3">२. श्रेणी / टक्केवारीनुसार विद्यार्थी वर्गीकरण</h3>
+          <div id="percentageDistBox"></div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 print:shadow-none print:border-none print:p-0">
+          <h3 class="text-sm font-bold text-emerald-900 mb-3">🥇 गुणवत्ता यादी (सर्वसाधारण व मागासवर्गीय प्रथम ३)</h3>
+          <div id="meritListBox" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Locked Software Identity Bottom Footer (Screen Only) -->
+  <footer id="lockedBrandBottomBar" class="no-print bg-emerald-950 text-emerald-100 border-t-2 border-amber-500 py-3 px-4 text-center text-xs flex flex-col sm:flex-row items-center justify-between gap-2 select-none">
+    <span>महाराष्ट्र शासन परिपत्रक शालेय निकाल प्रणाली (इयत्ता १ ली ते १२ वी) • सर्व बदल ब्राउझरमध्ये आपोआप जतन होतात.</span>
+    <span id="lockedBrandTitleBottom" class="font-extrabold text-amber-300 tracking-wide">NIKAL SOFTWARE _ SUDARSHAN ATOLE | MO NO. 9860706173</span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== IMMUTABLE SOFTWARE BRANDING GUARD ====================
+      const LOCKED_SOFTWARE_NAME = "NIKAL SOFTWARE _ SUDARSHAN ATOLE";
+      const LOCKED_CREATOR_INFO = "NIKAL SOFTWARE _ SUDARSHAN ATOLE | MO NO. 9860706173";
+
+      function enforceSoftwareIdentity() {
+        if (document.title !== LOCKED_SOFTWARE_NAME) {
+          document.title = LOCKED_SOFTWARE_NAME;
+        }
+        const topEl = document.getElementById('lockedBrandTitleTop');
+        if (topEl && topEl.textContent !== LOCKED_SOFTWARE_NAME) {
+          topEl.textContent = LOCKED_SOFTWARE_NAME;
+        }
+        const botEl = document.getElementById('lockedBrandTitleBottom');
+        if (botEl && botEl.textContent !== LOCKED_CREATOR_INFO) {
+          botEl.textContent = LOCKED_CREATOR_INFO;
+        }
+      }
+
+      // Observe DOM tampering attempts on title or branding bars
+      const brandObserver = new MutationObserver(() => enforceSoftwareIdentity());
+      brandObserver.observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+
+      // ==================== 1. BUILT-IN LOGOS ====================
+      const SVG_MAHARASHTRA_EMBLEM = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="56" fill="#ecfdf5" stroke="#065f46" stroke-width="5"/>
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M32 76 L60 28 L88 76 Z" fill="#065f46" opacity="0.15"/>
+          <rect x="42" y="45" width="36" height="28" rx="4" fill="#065f46"/>
+          <path d="M46 50 L60 56 L74 50 L74 68 L60 72 L46 68 Z" fill="#ffffff"/>
+          <circle cx="60" cy="33" r="8" fill="#d97706"/>
+          <text x="60" y="92" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46" text-anchor="middle">ज्ञानदीप</text>
+          <text x="60" y="104" font-family="sans-serif" font-size="8" font-weight="bold" fill="#92400e" text-anchor="middle">महाराष्ट्र शासन पॅटर्न</text>
+        </svg>
+      `);
+
+      const SVG_VIDYA_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+          <rect x="6" y="6" width="108" height="108" rx="22" fill="#fffbeb" stroke="#d97706" stroke-width="5"/>
+          <path d="M60 22 C45 38, 45 52, 60 62 C75 52, 75 38, 60 22 Z" fill="#f59e0b"/>
+          <path d="M30 72 Q60 62 90 72 L86 92 Q60 82 34 92 Z" fill="#065f46"/>
+          <text x="60" y="105" font-family="sans-serif" font-size="9" font-weight="bold" fill="#065f46" text-anchor="middle">सा विद्या या विमुक्तये</text>
+        </svg>
+      `);
+
+      const STORAGE_KEY = 'nikal_software_sudarshan_atole_v2';
+
+      // ==================== 2. MAHARASHTRA GOVT CIRCULAR GRADING SYSTEM (STD 1 TO 12) ====================
+      // Confirmed as per Maharashtra State Board / SCERT CCE Circulars:
+      // 1. Std 1 to 8 (RTE / CCE Circular): 9-point Marathi scale:
+      //    ९१% ते १००%: अ-१ | ८१% ते ९०%: अ-२ | ७१% ते ८०%: ब-१ | ६१% ते ७०%: ब-२ |
+      //    ५१% ते ६०%: क-१ | ४१% ते ५०%: क-२ | ३३% ते ४०%: ड | २१% ते ३२%: ई-१ | २०% व खाली: ई-२
+      // 2. Std 9 & 10 (SSC Board Circular):
+      //    Main marks subjects + Grade subjects (शारीरिक शिक्षण, जलसुरक्षा इ.):
+      //    ७५% व त्यापेक्षा जास्त: विशेष प्राविण्य (Distinction) | ६०% ते ७४.९९%: प्रथम श्रेणी (A) |
+      //    ४५% ते ५९.९९%: द्वितीय श्रेणी (B) | ३५% ते ४४.९९%: उत्तीर्ण श्रेणी (C) | ३५% पेक्षा कमी: अनुत्तीर्ण (D)
+      // 3. Std 11 & 12 (HSC Board Circular):
+      //    Aggregate Division: ७५%+: विशेष प्राविण्य (Distinction) | ६०% ते ७४.९९%: प्रथम श्रेणी (First Class) |
+      //    ४५% ते ५९.९९%: द्वितीय श्रेणी (Second Class) | ३५% ते ४४.९९%: उत्तीर्ण श्रेणी (Pass Class) | <३५%: अनुत्तीर्ण (Fail)
+      //    Grade Subjects (पर्यावरण शिक्षण EVS, आरोग्य व शारीरिक शिक्षण): A (६०%+), B (४५%-५९%), C (३५%-४४%), D (<३५%)
+      function getStdGroup(stdName) {
+        const s = String(stdName || "");
+        if (s.includes("१ ली") || s.includes("२ री") || s.includes("३ री") || s.includes("४ थी") ||
+            s.includes("५ वी") || s.includes("६ वी") || s.includes("७ वी") || s.includes("८ वी")) {
+          return "PRIMARY_1_8";
+        }
+        if (s.includes("९ वी") || s.includes("१० वी")) {
+          return "SECONDARY_9_10";
+        }
+        return "HIGHER_SEC_11_12";
+      }
+
+      function getGradeByStd(stdName, pct, isSubjectGradeOnly = false) {
+        if (pct === null || isNaN(pct)) return "-";
+        const grp = getStdGroup(stdName);
+
+        if (grp === "PRIMARY_1_8") {
+          // Maharashtra CCE 9-Point Scale (शासन निर्णय सातत्यपूर्ण सर्वंकष मूल्यमापन)
+          if (pct >= 91) return "अ-१";
+          if (pct >= 81) return "अ-२";
+          if (pct >= 71) return "ब-१";
+          if (pct >= 61) return "ब-२";
+          if (pct >= 51) return "क-१";
+          if (pct >= 41) return "क-२";
+          if (pct >= 33) return "ड";
+          if (pct >= 21) return "ई-१";
+          return "ई-२";
+        }
+
+        if (grp === "SECONDARY_9_10") {
+          // Maharashtra SSC Board Circular Scale
+          if (pct >= 75) return isSubjectGradeOnly ? "A (प्राविण्य)" : "प्राविण्य (A+)";
+          if (pct >= 60) return "A (प्रथम)";
+          if (pct >= 45) return "B (द्वितीय)";
+          if (pct >= 35) return "C (उत्तीर्ण)";
+          return "D (अनुत्तीर्ण)";
+        }
+
+        // HIGHER_SEC_11_12 (Maharashtra HSC Board Circular)
+        if (isSubjectGradeOnly) {
+          // EVS / Health & Physical Education (A, B, C, D)
+          if (pct >= 60) return "A";
+          if (pct >= 45) return "B";
+          if (pct >= 35) return "C";
+          return "D";
+        }
+        if (pct >= 75) return "विशेष प्राविण्य";
+        if (pct >= 60) return "प्रथम श्रेणी";
+        if (pct >= 45) return "द्वितीय श्रेणी";
+        if (pct >= 35) return "उत्तीर्ण श्रेणी";
+        return "अनुत्तीर्ण";
+      }
+
+      function getPassingThreshold(stdName) {
+        return getStdGroup(stdName) === "PRIMARY_1_8" ? 32.5 : 34.5;
+      }
+
+      function getGovtCircularGradeInfoHTML(stdName) {
+        const grp = getStdGroup(stdName);
+        if (grp === "PRIMARY_1_8") {
+          return `
+            <div class="space-y-2">
+              <p class="font-bold text-emerald-900">✅ इयत्ता १ ली ते ८ वी साठी महाराष्ट्र शासन CCE परिपत्रकानुसार श्रेणी तक्ता (९ बिंदू श्रेणी पद्धती - अ-१ ते ई-२):</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-[11px] border-collapse text-center">
+                  <tr class="bg-emerald-900 text-white">
+                    <th class="p-1.5 border border-slate-400">टक्केवारी</th>
+                    <th class="p-1.5 border border-slate-400">९१% ते १००%</th>
+                    <th class="p-1.5 border border-slate-400">८१% ते ९०%</th>
+                    <th class="p-1.5 border border-slate-400">७१% ते ८०%</th>
+                    <th class="p-1.5 border border-slate-400">६१% ते ७०%</th>
+                    <th class="p-1.5 border border-slate-400">५१% ते ६०%</th>
+                    <th class="p-1.5 border border-slate-400">४१% ते ५०%</th>
+                    <th class="p-1.5 border border-slate-400">३३% ते ४०%</th>
+                    <th class="p-1.5 border border-slate-400">२१% ते ३२%</th>
+                    <th class="p-1.5 border border-slate-400">२०% व खाली</th>
+                  </tr>
+                  <tr class="font-bold bg-emerald-50">
+                    <td class="p-1.5 border border-slate-400">श्रेणी</td>
+                    <td class="p-1.5 border border-slate-400">अ-१</td>
+                    <td class="p-1.5 border border-slate-400">अ-२</td>
+                    <td class="p-1.5 border border-slate-400">ब-१</td>
+                    <td class="p-1.5 border border-slate-400">ब-२</td>
+                    <td class="p-1.5 border border-slate-400">क-१</td>
+                    <td class="p-1.5 border border-slate-400">क-२</td>
+                    <td class="p-1.5 border border-slate-400">ड</td>
+                    <td class="p-1.5 border border-slate-400 text-rose-700">ई-१</td>
+                    <td class="p-1.5 border border-slate-400 text-rose-700">ई-२</td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+        if (grp === "SECONDARY_9_10") {
+          return `
+            <div class="space-y-2">
+              <p class="font-bold text-emerald-900">✅ इयत्ता ९ वी व १० वी (माध्यमिक / SSC मंडळ परिपत्रकानुसार) श्रेणी व शेरा तक्ता:</p>
+              <div class="overflow-x-auto">
+                <table class="w-full text-[11px] border-collapse text-center">
+                  <tr class="bg-emerald-900 text-white">
+                    <th class="p-1.5 border border-slate-400">गुणांची टक्केवारी</th>
+                    <th class="p-1.5 border border-slate-400">७५% व त्यापेक्षा जास्त</th>
+                    <th class="p-1.5 border border-slate-400">६०% ते ७४.९९%</th>
+                    <th class="p-1.5 border border-slate-400">४५% ते ५९.९९%</th>
+                    <th class="p-1.5 border border-slate-400">३५% ते ४४.९९%</th>
+                    <th class="p-1.5 border border-slate-400">३५% पेक्षा कमी</th>
+                  </tr>
+                  <tr class="font-bold bg-emerald-50">
+                    <td class="p-1.5 border border-slate-400">श्रेणी / निकाल वर्ग</td>
+                    <td class="p-1.5 border border-slate-400">विशेष प्राविण्य (A+)</td>
+                    <td class="p-1.5 border border-slate-400">प्रथम श्रेणी (A)</td>
+                    <td class="p-1.5 border border-slate-400">द्वितीय श्रेणी (B)</td>
+                    <td class="p-1.5 border border-slate-400">उत्तीर्ण श्रेणी (C)</td>
+                    <td class="p-1.5 border border-slate-400 text-rose-700">अनुत्तीर्ण (D)</td>
+                  </tr>
+                </table>
+              </div>
+              <p class="text-[11px] text-slate-600">* शारीरिक शिक्षण, जलसुरक्षा व कला/कार्यानुभव या श्रेणी विषयांसाठी: A (६०%+), B (४५%-५९%), C (३५%-४४%), D (३५% पेक्षा कमी).</p>
+            </div>
+          `;
+        }
+        return `
+          <div class="space-y-2">
+            <p class="font-bold text-emerald-900">✅ इयत्ता ११ वी व १२ वी (उच्च माध्यमिक / HSC मंडळ परिपत्रकानुसार) श्रेणी तक्ता:</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-[11px] border-collapse text-center">
+                <tr class="bg-emerald-900 text-white">
+                  <th class="p-1.5 border border-slate-400">गुणांची टक्केवारी</th>
+                  <th class="p-1.5 border border-slate-400">७५% व त्यापेक्षा जास्त</th>
+                  <th class="p-1.5 border border-slate-400">६०% ते ७४.९९%</th>
+                  <th class="p-1.5 border border-slate-400">४५% ते ५९.९९%</th>
+                  <th class="p-1.5 border border-slate-400">३५% ते ४४.९९%</th>
+                  <th class="p-1.5 border border-slate-400">३५% पेक्षा कमी</th>
+                </tr>
+                <tr class="font-bold bg-emerald-50">
+                  <td class="p-1.5 border border-slate-400">निकाल श्रेणी (Division)</td>
+                  <td class="p-1.5 border border-slate-400">विशेष प्राविण्य (Distinction)</td>
+                  <td class="p-1.5 border border-slate-400">प्रथम श्रेणी (First Class)</td>
+                  <td class="p-1.5 border border-slate-400">द्वितीय श्रेणी (Second Class)</td>
+                  <td class="p-1.5 border border-slate-400">उत्तीर्ण श्रेणी (Pass Class)</td>
+                  <td class="p-1.5 border border-slate-400 text-rose-700">अनुत्तीर्ण (Fail)</td>
+                </tr>
+              </table>
+            </div>
+            <p class="text-[11px] text-slate-600">* पर्यावरण शिक्षण (EVS) व आरोग्य व शारीरिक शिक्षण श्रेणी विषयांसाठी: A (६०%+), B (४५%-५९%), C (३५%-४४%), D (३५% पेक्षा कमी).</p>
+          </div>
+        `;
+      }
+
+      // ==================== 3. STANDARD TEMPLATES (STD 1 TO 12) ====================
+      function getStandardPreset(stdName) {
+        if (stdName.includes("१ ली") || stdName.includes("२ री")) {
+          return {
+            bestOf5: false,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १ (आकारिक)", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex2", name: "सत्र १ परीक्षा (संकलित १)", type: "term1", maxScale: 50, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २ (आकारिक)", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex4", name: "सत्र २ परीक्षा (संकलित २)", type: "term2", maxScale: 50, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "मराठी (प्रथम भाषा)", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "गणित", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+              { id: "s4", name: "खेळू करू शिकू (कला/का.अ./शा.शि.)", mode: "grade", wMax: 100, oMax: 0, teacher: "देविदास" }
+            ]
+          };
+        }
+        if (stdName.includes("३ री") || stdName.includes("४ थी")) {
+          return {
+            bestOf5: false,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १ (आकारिक)", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex2", name: "सत्र १ परीक्षा (संकलित १)", type: "term1", maxScale: 50, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २ (आकारिक)", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex4", name: "सत्र २ परीक्षा (संकलित २)", type: "term2", maxScale: 50, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "मराठी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "गणित", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+              { id: "s4", name: "परिसर अभ्यास", mode: "marks", wMax: 80, oMax: 20, teacher: "देविदास" },
+              { id: "s5", name: "कला / कार्यानुभव / शा.शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "सुदर्शन" }
+            ]
+          };
+        }
+        if (stdName.includes("५ वी") || stdName.includes("६ वी") || stdName.includes("७ वी") || stdName.includes("८ वी")) {
+          return {
+            bestOf5: false,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex2", name: "सत्र १ परीक्षा", type: "term1", maxScale: 100, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २", type: "unit", maxScale: 20, includeAnnual: true },
+              { id: "ex4", name: "सत्र २ परीक्षा", type: "term2", maxScale: 100, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "मराठी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "हिंदी", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+              { id: "s4", name: "गणित", mode: "marks", wMax: 80, oMax: 20, teacher: "देविदास" },
+              { id: "s5", name: "सामान्य विज्ञान", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s6", name: "सामाजिक शास्त्रे", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s7", name: "कला / कार्यानुभव / शा.शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "सीमा" }
+            ]
+          };
+        }
+        if (stdName.includes("९ वी") || stdName.includes("१० वी")) {
+          const is10th = stdName.includes("१० वी");
+          return {
+            bestOf5: is10th,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १", type: "unit", maxScale: 20, includeAnnual: false },
+              { id: "ex2", name: "सत्र १ परीक्षा", type: "term1", maxScale: 100, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २", type: "unit", maxScale: 20, includeAnnual: false },
+              { id: "ex4", name: "सत्र २ / सराव परीक्षा", type: "term2", maxScale: 100, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "मराठी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "हिंदी", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+              { id: "s4", name: "गणित", mode: "marks", wMax: 80, oMax: 20, teacher: "देविदास" },
+              { id: "s5", name: "विज्ञान व तंत्रज्ञान", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s6", name: "सामाजिक शास्त्रे", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s7", name: "शारीरिक शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "सीमा" },
+              { id: "s8", name: "जलसुरक्षा", mode: "grade", wMax: 100, oMax: 0, teacher: "देविदास" }
+            ]
+          };
+        }
+        if (stdName.includes("विज्ञान")) {
+          return {
+            bestOf5: false,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १", type: "unit", maxScale: 25, includeAnnual: true },
+              { id: "ex2", name: "सत्र १ परीक्षा", type: "term1", maxScale: 50, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २", type: "unit", maxScale: 25, includeAnnual: true },
+              { id: "ex4", name: "सत्र २ / वार्षिक परीक्षा", type: "term2", maxScale: 100, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "मराठी / हिंदी / IT", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "भौतिकशास्त्र (Physics)", mode: "marks", wMax: 70, oMax: 30, teacher: "सीमा" },
+              { id: "s4", name: "रसायनशास्त्र (Chemistry)", mode: "marks", wMax: 70, oMax: 30, teacher: "देविदास" },
+              { id: "s5", name: "जीवशास्त्र (Biology)", mode: "marks", wMax: 70, oMax: 30, teacher: "सुदर्शन" },
+              { id: "s6", name: "गणित व संख्याशास्त्र (Maths)", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s7", name: "पर्यावरण शिक्षण (EVS)", mode: "grade", wMax: 100, oMax: 0, teacher: "सीमा" },
+              { id: "s8", name: "आरोग्य व शारीरिक शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "देविदास" }
+            ]
+          };
+        }
+        if (stdName.includes("वाणिज्य")) {
+          return {
+            bestOf5: false,
+            exams: [
+              { id: "ex1", name: "घटक चाचणी १", type: "unit", maxScale: 25, includeAnnual: true },
+              { id: "ex2", name: "सत्र १ परीक्षा", type: "term1", maxScale: 50, includeAnnual: true },
+              { id: "ex3", name: "घटक चाचणी २", type: "unit", maxScale: 25, includeAnnual: true },
+              { id: "ex4", name: "सत्र २ / वार्षिक परीक्षा", type: "term2", maxScale: 100, includeAnnual: true }
+            ],
+            subjects: [
+              { id: "s1", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s2", name: "मराठी / हिंदी / IT", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s3", name: "पुस्तपालन व लेखाकर्म (BK)", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+              { id: "s4", name: "वाणिज्य संघटन व व्यवस्थापन (OCM)", mode: "marks", wMax: 80, oMax: 20, teacher: "देविदास" },
+              { id: "s5", name: "चिटणीसाची कार्यपद्धती (SP)", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+              { id: "s6", name: "अर्थशास्त्र (Economics)", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+              { id: "s7", name: "पर्यावरण शिक्षण (EVS)", mode: "grade", wMax: 100, oMax: 0, teacher: "सीमा" },
+              { id: "s8", name: "आरोग्य व शारीरिक शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "देविदास" }
+            ]
+          };
+        }
+        return {
+          bestOf5: false,
+          exams: [
+            { id: "ex1", name: "घटक चाचणी १", type: "unit", maxScale: 25, includeAnnual: true },
+            { id: "ex2", name: "सत्र १ परीक्षा", type: "term1", maxScale: 50, includeAnnual: true },
+            { id: "ex3", name: "घटक चाचणी २", type: "unit", maxScale: 25, includeAnnual: true },
+            { id: "ex4", name: "सत्र २ / वार्षिक परीक्षा", type: "term2", maxScale: 100, includeAnnual: true }
+          ],
+          subjects: [
+            { id: "s1", name: "इंग्रजी", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+            { id: "s2", name: "मराठी", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+            { id: "s3", name: "इतिहास (History)", mode: "marks", wMax: 80, oMax: 20, teacher: "सीमा" },
+            { id: "s4", name: "राज्यशास्त्र (Political Science)", mode: "marks", wMax: 80, oMax: 20, teacher: "देविदास" },
+            { id: "s5", name: "भूगोल (Geography)", mode: "marks", wMax: 80, oMax: 20, teacher: "सुदर्शन" },
+            { id: "s6", name: "अर्थशास्त्र / समाजशास्त्र", mode: "marks", wMax: 80, oMax: 20, teacher: "स्वाती" },
+            { id: "s7", name: "पर्यावरण शिक्षण (EVS)", mode: "grade", wMax: 100, oMax: 0, teacher: "सीमा" },
+            { id: "s8", name: "आरोग्य व शारीरिक शिक्षण", mode: "grade", wMax: 100, oMax: 0, teacher: "देविदास" }
+          ]
+        };
+      }
+
+      function createDefaultState() {
+        const preset = getStandardPreset("इयत्ता १० वी");
+        preset.subjects[0].teacher = "सुदर्शन";
+        preset.subjects[1].teacher = "स्वाती";
+        preset.subjects[2].teacher = "सीमा";
+        preset.subjects[3].teacher = "देविदास";
+        preset.subjects[4].teacher = "सुदर्शन";
+        preset.subjects[5].teacher = "स्वाती";
+        preset.subjects[6].teacher = "सीमा";
+        preset.subjects[7].teacher = "देविदास";
+
+        // Requested Demo Students: तनया, करण, ज्ञानराज, ज्ञानेश्वरी
+        const sampleStudents = [
+          {
+            id: "st1", roll: "101", name: "तनया", cat: 0, gen: "G",
+            marks: {
+              ex1: { s1: [16, 4], s2: [15, 4], s3: [15, 4], s4: [16, 4], s5: [16, 4], s6: [15, 4], s7: [18, 0], s8: [19, 0] },
+              ex2: { s1: [74, 19], s2: [68, 20], s3: [62, 18], s4: [68, 20], s5: [70, 20], s6: [69, 20], s7: [82, 0], s8: [92, 0] },
+              ex3: { s1: [17, 4], s2: [16, 4], s3: [16, 4], s4: [16, 4], s5: [16, 4], s6: [16, 4], s7: [18, 0], s8: [19, 0] },
+              ex4: { s1: [76, 19], s2: [70, 20], s3: [66, 19], s4: [72, 20], s5: [73, 20], s6: [71, 20], s7: [84, 0], s8: [94, 0] }
+            }
+          },
+          {
+            id: "st2", roll: "102", name: "करण", cat: 0, gen: "B",
+            marks: {
+              ex1: { s1: [15, 4], s2: [14, 4], s3: [14, 4], s4: [15, 4], s5: [15, 4], s6: [14, 4], s7: [17, 0], s8: [18, 0] },
+              ex2: { s1: [68, 18], s2: [62, 19], s3: [58, 18], s4: [64, 20], s5: [65, 19], s6: [63, 19], s7: [78, 0], s8: [88, 0] },
+              ex3: { s1: [16, 4], s2: [15, 4], s3: [15, 4], s4: [16, 4], s5: [15, 4], s6: [15, 4], s7: [17, 0], s8: [18, 0] },
+              ex4: { s1: [70, 19], s2: [65, 19], s3: [61, 18], s4: [67, 20], s5: [68, 19], s6: [66, 20], s7: [80, 0], s8: [90, 0] }
+            }
+          },
+          {
+            id: "st3", roll: "103", name: "ज्ञानराज", cat: 0, gen: "B",
+            marks: {
+              ex1: { s1: [16, 4], s2: [16, 4], s3: [15, 4], s4: [16, 4], s5: [16, 4], s6: [16, 4], s7: [18, 0], s8: [19, 0] },
+              ex2: { s1: [75, 19], s2: [72, 20], s3: [69, 19], s4: [75, 20], s5: [74, 20], s6: [71, 20], s7: [85, 0], s8: [93, 0] },
+              ex3: { s1: [17, 4], s2: [16, 4], s3: [16, 4], s4: [16, 4], s5: [16, 4], s6: [16, 4], s7: [19, 0], s8: [19, 0] },
+              ex4: { s1: [77, 19], s2: [74, 20], s3: [72, 19], s4: [77, 20], s5: [76, 20], s6: [74, 20], s7: [87, 0], s8: [95, 0] }
+            }
+          },
+          {
+            id: "st4", roll: "104", name: "ज्ञानेश्वरी", cat: 0, gen: "G",
+            marks: {
+              ex1: { s1: [16, 4], s2: [15, 4], s3: [16, 4], s4: [16, 4], s5: [16, 4], s6: [15, 4], s7: [18, 0], s8: [19, 0] },
+              ex2: { s1: [76, 20], s2: [71, 20], s3: [70, 19], s4: [74, 20], s5: [75, 20], s6: [73, 20], s7: [86, 0], s8: [94, 0] },
+              ex3: { s1: [17, 4], s2: [16, 4], s3: [16, 4], s4: [16, 4], s5: [16, 4], s6: [16, 4], s7: [19, 0], s8: [19, 0] },
+              ex4: { s1: [78, 20], s2: [74, 20], s3: [73, 19], s4: [76, 20], s5: [77, 20], s6: [75, 20], s7: [88, 0], s8: [96, 0] }
+            }
+          }
+        ];
+
+        return {
+          meta: {
+            sanstha: "महाराष्ट्र राज्य शिक्षण मंडळ संलग्नित संस्था,",
+            school: "आदर्श माध्यमिक व उच्च माध्यमिक विद्यालय, महाराष्ट्र",
+            year: "2026-27",
+            indexNo: "",
+            std: "इयत्ता १० वी",
+            div: "अ",
+            classTeacher: "सुदर्शन",
+            checkerName: "स्वाती",
+            supervisorName: "सीमा",
+            headRole: "मुख्याध्यापक",
+            sigShowClassTeacher: true,
+            sigShowChecker: true,
+            sigShowSupervisor: true,
+            sigShowHead: true,
+            sigShowParent: true,
+            optShowGradeTable: true,
+            optShowNote: true,
+            noteNextClass: "पुढील वर्गात",
+            noteReopenDate: "१५/०६/२०२६",
+            noteCustomText: "सूचना: शाळा उन्हाळी सुट्टीनंतर पुढील वर्गात दिनांक १५/०६/२०२६ रोजी नियमित वेळेप्रमाणे भरेल.",
+            paperSize: "A4",
+            leftLogo: SVG_MAHARASHTRA_EMBLEM,
+            rightLogo: SVG_VIDYA_LOGO,
+            showRightLogo: true,
+            bestOf5: preset.bestOf5
+          },
+          exams: preset.exams,
+          subjects: preset.subjects,
+          students: sampleStudents
+        };
+      }
+
+      let appState = loadState();
+      let activeExamId = appState.exams[0]?.id || "ex1";
+      let pendingConfirmCallback = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.meta && Array.isArray(parsed.exams) && Array.isArray(parsed.subjects)) {
+              const defMeta = createDefaultState().meta;
+              parsed.meta = Object.assign({}, defMeta, parsed.meta);
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        const el = document.getElementById('toastMsg');
+        el.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(window._toastTimer);
+        window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+      }
+
+      function openConfirmModal(title, body, cb) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmBody').textContent = body;
+        pendingConfirmCallback = cb;
+        const m = document.getElementById('confirmModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        const m = document.getElementById('confirmModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        pendingConfirmCallback = null;
+      }
+
+      document.getElementById('confirmYesBtn').onclick = () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        closeConfirmModal();
+      };
+
+      // ==================== 4. RESULT CALCULATION ENGINE ====================
+      function getExamSubjectMax(exam, subj) {
+        const baseTotal = (Number(subj.wMax) || 0) + (Number(subj.oMax) || 0) || 100;
+        const scale = Number(exam.maxScale) || 100;
+        if (subj.mode === 'grade' || (Number(subj.oMax) || 0) === 0) {
+          return { wMax: scale, oMax: 0, totalMax: scale };
+        }
+        const wMax = Math.round((Number(subj.wMax) * scale) / baseTotal);
+        const oMax = Math.max(0, scale - wMax);
+        return { wMax, oMax, totalMax: wMax + oMax };
+      }
+
+      function parseMarkVal(v) {
+        if (v === null || v === undefined || v === "") return { isAB: false, isEmpty: true, num: 0 };
+        if (String(v).trim().toUpperCase() === "AB") return { isAB: true, isEmpty: false, num: 0 };
+        const n = Number(v);
+        return isNaN(n) ? { isAB: false, isEmpty: true, num: 0 } : { isAB: false, isEmpty: false, num: n };
+      }
+
+      function evaluateStudentExam(student, exam) {
+        const stdName = appState.meta.std;
+        const passThreshold = getPassingThreshold(stdName);
+        const exMarks = (student.marks && student.marks[exam.id]) || {};
+        let grandObtained = 0;
+        let grandMax = 0;
+        let failCount = 0;
+        let allAB = true;
+        let hasAnyEntry = false;
+        const subjectResults = {};
+        const markSubjList = [];
+
+        appState.subjects.forEach(subj => {
+          const limits = getExamSubjectMax(exam, subj);
+          const pair = exMarks[subj.id] || ["", ""];
+          const w = parseMarkVal(pair[0]);
+          const o = parseMarkVal(pair[1]);
+
+          const isSubjectAB = w.isAB || (limits.oMax > 0 && o.isAB && w.isEmpty);
+          const isEmpty = w.isEmpty && (limits.oMax === 0 || o.isEmpty);
+
+          if (!isEmpty) {
+            hasAnyEntry = true;
+            if (!isSubjectAB) allAB = false;
+          }
+
+          const total = (w.isAB ? 0 : w.num) + (o.isAB ? 0 : o.num);
+          const pct = limits.totalMax > 0 ? (total / limits.totalMax) * 100 : 0;
+          const grade = getGradeByStd(stdName, isSubjectAB ? 0 : pct, subj.mode === 'grade');
+          const isPass = !isSubjectAB && !isEmpty && pct >= passThreshold;
+
+          subjectResults[subj.id] = {
+            wRaw: pair[0] ?? "",
+            oRaw: pair[1] ?? "",
+            wNum: w.num,
+            oNum: o.num,
+            total,
+            max: limits.totalMax,
+            pct,
+            grade,
+            isAB: isSubjectAB,
+            isEmpty,
+            isPass
+          };
+
+          if (subj.mode === 'marks') {
+            grandObtained += total;
+            grandMax += limits.totalMax;
+            if (!isEmpty && !isPass) failCount++;
+            markSubjList.push({ subj, total, max: limits.totalMax, pct, isPass });
+          }
+        });
+
+        let effectiveObtained = grandObtained;
+        let effectiveMax = grandMax;
+        let droppedSubjectName = "-";
+
+        if (appState.meta.bestOf5 && markSubjList.length >= 6) {
+          const sortedByPct = [...markSubjList].sort((a, b) => a.pct - b.pct);
+          const lowest = sortedByPct[0];
+          effectiveObtained = grandObtained - lowest.total;
+          effectiveMax = grandMax - lowest.max;
+          droppedSubjectName = lowest.subj.name;
+        }
+
+        const percentage = effectiveMax > 0 ? (effectiveObtained / effectiveMax) * 100 : 0;
+        let status = "PASS";
+        let statusLabel = "उत्तीर्ण";
+
+        if (!hasAnyEntry || allAB) {
+          status = "AB";
+          statusLabel = "गैरहजर (AB)";
+        } else if (failCount > 0) {
+          status = "FAIL";
+          statusLabel = `अनुत्तीर्ण (F${failCount})`;
+        }
+
+        return {
+          student,
+          subjectResults,
+          grandObtained,
+          grandMax,
+          effectiveObtained,
+          effectiveMax,
+          droppedSubjectName,
+          percentage,
+          overallGrade: status === "AB" ? "AB" : getGradeByStd(stdName, percentage, false),
+          failCount,
+          status,
+          statusLabel,
+          rank: "-"
+        };
+      }
+
+      function evaluateStudentConsolidated(student) {
+        const stdName = appState.meta.std;
+        const passThreshold = getPassingThreshold(stdName);
+        const includedExams = appState.exams.filter(e => e.includeAnnual);
+        const examsToUse = includedExams.length > 0 ? includedExams : appState.exams;
+
+        let grandObtained = 0;
+        let grandMax = 0;
+        let failCount = 0;
+        let hasAnyEntry = false;
+        let allAB = true;
+        const subjectResults = {};
+        const markSubjList = [];
+
+        appState.subjects.forEach(subj => {
+          let subjTotal = 0;
+          let subjMax = 0;
+          let subjAllAB = true;
+          let subjHasEntry = false;
+
+          examsToUse.forEach(ex => {
+            const ev = evaluateStudentExam(student, ex).subjectResults[subj.id];
+            subjTotal += ev.total;
+            subjMax += ev.max;
+            if (!ev.isEmpty) {
+              subjHasEntry = true;
+              hasAnyEntry = true;
+              if (!ev.isAB) {
+                subjAllAB = false;
+                allAB = false;
+              }
+            }
+          });
+
+          const avgOutOf100 = subjMax > 0 ? Math.round((subjTotal / subjMax) * 100) : 0;
+          const pct = subjMax > 0 ? (subjTotal / subjMax) * 100 : 0;
+          const isPass = subjHasEntry && !subjAllAB && pct >= passThreshold;
+
+          subjectResults[subj.id] = {
+            total: subjTotal,
+            max: subjMax,
+            avg100: avgOutOf100,
+            pct,
+            grade: subjAllAB ? "AB" : getGradeByStd(stdName, pct, subj.mode === 'grade'),
+            isAB: subjAllAB,
+            isEmpty: !subjHasEntry,
+            isPass
+          };
+
+          if (subj.mode === 'marks') {
+            grandObtained += subjTotal;
+            grandMax += subjMax;
+            if (subjHasEntry && !isPass) failCount++;
+            markSubjList.push({ subj, total: subjTotal, max: subjMax, pct, isPass });
+          }
+        });
+
+        let effectiveObtained = grandObtained;
+        let effectiveMax = grandMax;
+        let droppedSubjectName = "-";
+
+        if (appState.meta.bestOf5 && markSubjList.length >= 6) {
+          const sortedByPct = [...markSubjList].sort((a, b) => a.pct - b.pct);
+          const lowest = sortedByPct[0];
+          effectiveObtained = grandObtained - lowest.total;
+          effectiveMax = grandMax - lowest.max;
+          droppedSubjectName = lowest.subj.name;
+        }
+
+        const percentage = effectiveMax > 0 ? (effectiveObtained / effectiveMax) * 100 : 0;
+        let status = "PASS";
+        let statusLabel = "उत्तीर्ण (पुढील वर्गात प्रवेश)";
+
+        if (!hasAnyEntry || allAB) {
+          status = "AB";
+          statusLabel = "गैरहजर (AB)";
+        } else if (failCount > 0) {
+          status = "FAIL";
+          statusLabel = `अनुत्तीर्ण (F${failCount})`;
+        }
+
+        return {
+          student,
+          subjectResults,
+          grandObtained,
+          grandMax,
+          effectiveObtained,
+          effectiveMax,
+          droppedSubjectName,
+          percentage,
+          overallGrade: status === "AB" ? "AB" : getGradeByStd(stdName, percentage, false),
+          failCount,
+          status,
+          statusLabel,
+          rank: "-"
+        };
+      }
+
+      function assignRanks(resultsList) {
+        const passers = resultsList
+          .filter(r => r.status === "PASS")
+          .sort((a, b) => b.percentage - a.percentage);
+
+        let currentRank = 1;
+        passers.forEach((item, idx) => {
+          if (idx > 0 && Math.abs(item.percentage - passers[idx - 1].percentage) < 0.001) {
+            item.rank = passers[idx - 1].rank;
+          } else {
+            item.rank = currentRank;
+          }
+          currentRank++;
+        });
+        return resultsList;
+      }
+
+      function getEvaluatedList(examIdOrAnnual) {
+        const list = appState.students.map(st => {
+          if (examIdOrAnnual === "ANNUAL") return evaluateStudentConsolidated(st);
+          const exam = appState.exams.find(e => e.id === examIdOrAnnual) || appState.exams[0];
+          return evaluateStudentExam(st, exam);
+        });
+        return assignRanks(list);
+      }
+
+      // ==================== 5. PAPER SIZE & PRINT RULES ====================
+      function setPaperSize(sizeVal) {
+        appState.meta.paperSize = sizeVal === "LEGAL" ? "LEGAL" : "A4";
+        saveState();
+        applyPrintPageCSS(false);
+        renderSchoolSetup();
+        const cardSel = document.getElementById('cardPaperSizeSelect');
+        if (cardSel) cardSel.value = appState.meta.paperSize;
+        showToast(`🖨️ कागद आकार ${appState.meta.paperSize} सेट केला आहे!`);
+      }
+
+      function applyPrintPageCSS(isCardMode) {
+        const styleEl = document.getElementById('dynamicPrintPageStyle');
+        const pSize = appState.meta.paperSize === "LEGAL" ? "legal" : "A4";
+        if (isCardMode) {
+          styleEl.textContent = `@media print { @page { size: ${pSize} portrait; margin: 8mm; } }`;
+          document.body.classList.remove('print-a4', 'print-legal');
+          document.body.classList.add(pSize === 'legal' ? 'print-legal' : 'print-a4');
+        } else {
+          styleEl.textContent = `@media print { @page { size: ${pSize} landscape; margin: 8mm; } }`;
+          document.body.classList.remove('print-a4', 'print-legal');
+        }
+      }
+
+      // ==================== 6. HEADER & LETTERHEAD ====================
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderTopHeader() {
+        enforceSoftwareIdentity();
+        const m = appState.meta;
+        document.getElementById('hdrSanstha').textContent = m.sanstha || "";
+        document.getElementById('hdrSchool').textContent = m.school || "शाळेचे नाव सेट करा";
+        const idxText = m.indexNo ? ` • संकेतांक: ${m.indexNo}` : "";
+        document.getElementById('hdrSub').textContent = `${m.std} (${m.div}) • शैक्षणिक वर्ष: ${m.year}${idxText}`;
+
+        document.getElementById('hdrLeftLogo').src = m.leftLogo || SVG_MAHARASHTRA_EMBLEM;
+
+        const rightWrap = document.getElementById('hdrRightLogoWrap');
+        const rightImg = document.getElementById('hdrRightLogo');
+        if (m.showRightLogo && m.rightLogo) {
+          rightWrap.classList.remove('hidden');
+          rightWrap.classList.add('sm:flex');
+          rightImg.src = m.rightLogo;
+        } else {
+          rightWrap.classList.add('hidden');
+          rightWrap.classList.remove('sm:flex');
+        }
+      }
+
+      function buildPrintLetterheadHTML(subtitleText) {
+        const m = appState.meta;
+        const leftLogo = m.leftLogo || SVG_MAHARASHTRA_EMBLEM;
+        const rightLogoHTML = (m.showRightLogo && m.rightLogo)
+          ? `<div class="w-14 h-14 shrink-0 flex items-center justify-center bg-white rounded-lg border border-slate-300 p-1 overflow-hidden">
+               <img src="${m.rightLogo}" alt="चिन्ह" class="w-full h-full object-contain">
+             </div>`
+          : `<div class="w-14 shrink-0"></div>`;
+
+        return `
+          <div class="flex items-center justify-between gap-3 border-b-2 border-emerald-900 pb-3 mb-4 bg-emerald-50/40 rounded-xl p-3 print:bg-white print:rounded-none">
+            <div class="w-14 h-14 shrink-0 flex items-center justify-center bg-white rounded-lg border border-slate-300 p-1 overflow-hidden">
+              <img src="${leftLogo}" alt="लोगो" class="w-full h-full object-contain">
+            </div>
+            <div class="text-center flex-1">
+              <p class="text-xs font-bold text-emerald-900">${escapeHtml(m.sanstha)}</p>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${escapeHtml(m.school)}</h3>
+              <p class="text-xs font-bold text-slate-800 mt-0.5">${escapeHtml(subtitleText)} • ${escapeHtml(m.std)} (${escapeHtml(m.div)}) • शैक्षणिक वर्ष: ${escapeHtml(m.year)}</p>
+            </div>
+            ${rightLogoHTML}
+          </div>
+        `;
+      }
+
+      // ==================== 7. SYNC DROPDOWNS ====================
+      function populateAllDropdowns() {
+        const examOptions = appState.exams.map(e => `<option value="${e.id}">${escapeHtml(e.name)} (${e.maxScale} गुण)</option>`).join('');
+        const withAnnualOptions = examOptions + `<option value="ANNUAL">📘 एकत्रित वार्षिक निकाल (संकलित)</option>`;
+
+        if (!appState.exams.some(e => e.id === activeExamId) && activeExamId !== "ANNUAL") {
+          activeExamId = appState.exams[0]?.id || "ANNUAL";
+        }
+
+        ['dashExamSelect', 'resultSheetExamSelect', 'summaryExamSelect'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.innerHTML = withAnnualOptions;
+            el.value = activeExamId;
+          }
+        });
+
+        const cardExamEl = document.getElementById('cardExamSelect');
+        if (cardExamEl) {
+          const prev = cardExamEl.value;
+          cardExamEl.innerHTML = withAnnualOptions;
+          cardExamEl.value = prev || activeExamId;
+        }
+
+        const entryExamEl = document.getElementById('entryExamSelect');
+        if (entryExamEl) {
+          const prev = entryExamEl.value;
+          entryExamEl.innerHTML = examOptions;
+          entryExamEl.value = appState.exams.some(e => e.id === prev) ? prev : (appState.exams[0]?.id || "");
+        }
+
+        const entrySubjEl = document.getElementById('entrySubjectSelect');
+        if (entrySubjEl) {
+          const prevS = entrySubjEl.value;
+          entrySubjEl.innerHTML = appState.subjects.map(s => {
+            const lbl = s.mode === 'grade' ? `${s.name} (श्रेणी विषय)` : `${s.name} (लेखी ${s.wMax} + तोंडी ${s.oMax})`;
+            return `<option value="${s.id}">${escapeHtml(lbl)}</option>`;
+          }).join('');
+          if (appState.subjects.some(s => s.id === prevS)) entrySubjEl.value = prevS;
+        }
+
+        const stOptions = appState.students.map(s => `<option value="${s.id}">${escapeHtml(s.roll)} - ${escapeHtml(s.name)}</option>`).join('');
+        ['quickLookupSelect', 'cardStudentSelect'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            const prev = el.value;
+            el.innerHTML = stOptions;
+            if (appState.students.some(s => s.id === prev)) el.value = prev;
+          }
+        });
+      }
+
+      function syncExamSelection(val) {
+        activeExamId = val;
+        ['dashExamSelect', 'resultSheetExamSelect', 'summaryExamSelect', 'cardExamSelect'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = val;
+        });
+        if (val !== "ANNUAL") {
+          const entryEl = document.getElementById('entryExamSelect');
+          if (entryEl) entryEl.value = val;
+        }
+        renderAll();
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.remove('bg-amber-400', 'text-emerald-950', 'font-extrabold', 'shadow');
+          b.classList.add('text-emerald-100', 'hover:bg-emerald-800');
+        });
+
+        const panel = document.getElementById(`tab-${tabName}`);
+        if (panel) panel.classList.remove('hidden');
+
+        const btn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+        if (btn) {
+          btn.classList.remove('text-emerald-100', 'hover:bg-emerald-800');
+          btn.classList.add('bg-amber-400', 'text-emerald-950', 'font-extrabold', 'shadow');
+        }
+        renderAll();
+      }
+
+      // ==================== 8. DASHBOARD ====================
+      function renderDashboard() {
+        const mode = document.getElementById('dashExamSelect')?.value || activeExamId;
+        const evalList = getEvaluatedList(mode);
+        const examObj = mode === "ANNUAL" ? { name: "एकत्रित वार्षिक निकाल (संकलित)" } : (appState.exams.find(e => e.id === mode) || appState.exams[0]);
+
+        document.getElementById('dashActiveTitle').textContent = `${examObj.name} — ${appState.meta.std} (${appState.meta.div})`;
+        document.getElementById('dashSubjTableTitle').innerHTML = `<span>📚</span> विषयनिहाय निकाल विश्लेषण (${escapeHtml(examObj.name)})`;
+
+        const totalSt = evalList.length;
+        const appeared = evalList.filter(r => r.status !== "AB").length;
+        const passed = evalList.filter(r => r.status === "PASS").length;
+        const failed = evalList.filter(r => r.status === "FAIL").length;
+        const passPct = appeared > 0 ? ((passed / appeared) * 100).toFixed(2) : "0.00";
+        const minPassStr = getStdGroup(appState.meta.std) === "PRIMARY_1_8" ? "किमान ३३% गुणांसह" : "किमान ३५% गुणांसह";
+
+        const kpis = [
+          { label: "एकूण पटसंख्या", val: totalSt, sub: "नोंदणीकृत विद्यार्थी", color: "border-emerald-600 text-emerald-950" },
+          { label: "परीक्षेस प्रविष्ठ", val: appeared, sub: `गैरहजर: ${totalSt - appeared}`, color: "border-teal-600 text-teal-950" },
+          { label: "उत्तीर्ण (Pass)", val: passed, sub: minPassStr, color: "border-green-600 text-green-800" },
+          { label: "अनुत्तीर्ण (Fail)", val: failed, sub: "पुनःपरीक्षा पात्र", color: "border-rose-600 text-rose-700" },
+          { label: "एकूण निकाल %", val: `${passPct}%`, sub: appState.meta.bestOf5 ? "Best of 5 लागू" : "सर्व विषय प्रमाण", color: "border-amber-500 text-amber-800" }
+        ];
+
+        document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 ${k.color} border border-slate-200">
+            <p class="text-xs font-semibold text-slate-500">${k.label}</p>
+            <p class="text-2xl font-extrabold mt-1">${k.val}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${k.sub}</p>
+          </div>
+        `).join('');
+
+        const chartLabels = [];
+        const chartPassData = [];
+        const chartAvgData = [];
+
+        const rowsHtml = appState.subjects.map(subj => {
+          let appC = 0, passC = 0, sumPct = 0, maxVal = -1, minVal = 99999, maxScale = 100;
+          evalList.forEach(r => {
+            const sr = r.subjectResults[subj.id];
+            maxScale = sr.max;
+            if (!sr.isEmpty && !sr.isAB) {
+              appC++;
+              if (sr.isPass) passC++;
+              sumPct += sr.pct;
+              if (sr.total > maxVal) maxVal = sr.total;
+              if (sr.total < minVal) minVal = sr.total;
+            }
+          });
+          const pPct = appC > 0 ? ((passC / appC) * 100).toFixed(1) : "0.0";
+          const avgPct = appC > 0 ? (sumPct / appC).toFixed(1) : "0.0";
+          chartLabels.push(subj.name.slice(0, 8));
+          chartPassData.push(Number(pPct));
+          chartAvgData.push(Number(avgPct));
+
+          return `
+            <tr class="hover:bg-emerald-50/40">
+              <td class="p-2.5 font-semibold text-slate-800">${escapeHtml(subj.name)}</td>
+              <td class="p-2.5 text-center">${appC}</td>
+              <td class="p-2.5 text-center font-bold text-emerald-700">${passC}</td>
+              <td class="p-2.5 text-center font-bold">${pPct}%</td>
+              <td class="p-2.5 text-center">${avgPct}%</td>
+              <td class="p-2.5 text-center text-emerald-800 font-semibold">${maxVal >= 0 ? `${maxVal}/${maxScale}` : '-'}</td>
+              <td class="p-2.5 text-center text-rose-700 font-semibold">${minVal < 99999 ? `${minVal}/${maxScale}` : '-'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        document.getElementById('dashSubjectTable').innerHTML = rowsHtml;
+        drawSubjectChart(chartLabels, chartPassData, chartAvgData);
+        renderQuickLookup();
+      }
+
+      function drawSubjectChart(labels, passArr, avgArr) {
+        const canvas = document.getElementById('subjectChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const padL = 36, padB = 45, padT = 20, padR = 12;
+        const w = canvas.width - padL - padR;
+        const h = canvas.height - padT - padB;
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.fillStyle = '#64748b';
+        ctx.font = '10px sans-serif';
+        for (let i = 0; i <= 5; i++) {
+          const y = padT + h - (i * h) / 5;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(padL + w, y);
+          ctx.stroke();
+          ctx.fillText((i * 20) + '%', 4, y + 3);
+        }
+
+        if (labels.length === 0) return;
+        const groupW = w / labels.length;
+        const barW = Math.min(16, (groupW - 8) / 2);
+
+        labels.forEach((lbl, idx) => {
+          const cx = padL + idx * groupW + groupW / 2;
+          const pH = (passArr[idx] / 100) * h;
+          const aH = (avgArr[idx] / 100) * h;
+
+          ctx.fillStyle = '#059669';
+          ctx.fillRect(cx - barW - 1, padT + h - pH, barW, pH);
+
+          ctx.fillStyle = '#d97706';
+          ctx.fillRect(cx + 1, padT + h - aH, barW, aH);
+
+          ctx.save();
+          ctx.translate(cx, padT + h + 10);
+          ctx.rotate(-0.35);
+          ctx.fillStyle = '#1e293b';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(lbl, 4, 6);
+          ctx.restore();
+        });
+      }
+
+      function renderQuickLookup() {
+        const stId = document.getElementById('quickLookupSelect')?.value;
+        const mode = document.getElementById('dashExamSelect')?.value || activeExamId;
+        const evalList = getEvaluatedList(mode);
+        const rec = evalList.find(r => r.student.id === stId) || evalList[0];
+        const box = document.getElementById('quickLookupResult');
+
+        if (!rec) {
+          box.innerHTML = `<p class="text-xs text-slate-500">विद्यार्थी उपलब्ध नाहीत.</p>`;
+          return;
+        }
+
+        const badges = appState.subjects.map(subj => {
+          const sr = rec.subjectResults[subj.id];
+          const displayVal = sr.isAB ? "AB" : (subj.mode === 'grade' ? `${sr.grade}` : `${sr.total}/${sr.max} (${sr.grade})`);
+          const bg = sr.isAB ? "bg-slate-100 text-slate-600" : (sr.isPass ? "bg-emerald-50 text-emerald-900 border-emerald-200" : "bg-rose-50 text-rose-800 border-rose-200");
+          return `
+            <div class="px-3 py-2 rounded-xl border ${bg} text-xs">
+              <div class="font-semibold text-[11px] opacity-80">${escapeHtml(subj.name)}</div>
+              <div class="font-extrabold text-sm mt-0.5">${displayVal}</div>
+            </div>
+          `;
+        }).join('');
+
+        box.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+              <div>
+                <span class="text-xs font-bold text-emerald-800">परीक्षा क्र.: ${escapeHtml(rec.student.roll)}</span>
+                <h4 class="text-base font-extrabold text-slate-900">${escapeHtml(rec.student.name)}</h4>
+              </div>
+              <div class="flex flex-wrap gap-3 text-xs">
+                <div class="bg-white px-3 py-1.5 rounded-lg border">एकूण गुण: <strong>${rec.effectiveObtained} / ${rec.effectiveMax}</strong></div>
+                <div class="bg-white px-3 py-1.5 rounded-lg border">टक्केवारी व श्रेणी: <strong>${rec.percentage.toFixed(2)}% (${rec.overallGrade})</strong></div>
+                <div class="bg-white px-3 py-1.5 rounded-lg border">निकाल: <strong class="${rec.status === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}">${rec.statusLabel}</strong></div>
+                <div class="bg-white px-3 py-1.5 rounded-lg border">क्रमांक: <strong>${rec.rank}</strong></div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2.5">${badges}</div>
+          </div>
+        `;
+      }
+
+      function openSelectedMarksheet() {
+        const stId = document.getElementById('quickLookupSelect')?.value;
+        const mode = document.getElementById('dashExamSelect')?.value || activeExamId;
+        switchTab('reportCards');
+        document.getElementById('cardExamSelect').value = mode;
+        document.getElementById('cardStudentSelect').value = stId;
+        renderReportCards();
+      }
+
+      // ==================== 9. SCHOOL & PRINT SETUP ====================
+      function renderSchoolSetup() {
+        const m = appState.meta;
+        document.getElementById('metaSanstha').value = m.sanstha || "";
+        document.getElementById('metaSchool').value = m.school || "";
+        document.getElementById('metaYear').value = m.year || "";
+        document.getElementById('metaIndexNo').value = m.indexNo || "";
+        document.getElementById('metaStdSelect').value = m.std || "इयत्ता १० वी";
+        document.getElementById('metaDiv').value = m.div || "";
+
+        document.getElementById('sigShowClassTeacher').checked = m.sigShowClassTeacher !== false;
+        document.getElementById('metaClassTeacher').value = m.classTeacher || "";
+
+        document.getElementById('sigShowChecker').checked = m.sigShowChecker !== false;
+        document.getElementById('metaCheckerName').value = m.checkerName || "";
+
+        document.getElementById('sigShowSupervisor').checked = m.sigShowSupervisor !== false;
+        document.getElementById('metaSupervisorName').value = m.supervisorName || "";
+
+        document.getElementById('sigShowHead').checked = m.sigShowHead !== false;
+        document.getElementById('metaHeadRole').value = m.headRole || "मुख्याध्यापक";
+
+        document.getElementById('sigShowParent').checked = m.sigShowParent !== false;
+
+        document.getElementById('optShowGradeTable').checked = m.optShowGradeTable !== false;
+        document.getElementById('optShowNote').checked = m.optShowNote !== false;
+        document.getElementById('noteNextClass').value = m.noteNextClass || "पुढील वर्गात";
+        document.getElementById('noteReopenDate').value = m.noteReopenDate || "१५/०६/२०२६";
+        document.getElementById('noteCustomText').value = m.noteCustomText || `सूचना: शाळा उन्हाळी सुट्टीनंतर ${m.noteNextClass || 'पुढील वर्गात'} दिनांक ${m.noteReopenDate || '१५/०६/२०२६'} रोजी नियमित वेळेप्रमाणे भरेल.`;
+
+        const radios = document.querySelectorAll('input[name="paperSizeRadio"]');
+        radios.forEach(r => r.checked = (r.value === (m.paperSize || "A4")));
+
+        document.getElementById('previewLeftLogo').src = m.leftLogo || SVG_MAHARASHTRA_EMBLEM;
+        document.getElementById('previewRightLogo').src = m.rightLogo || SVG_VIDYA_LOGO;
+        document.getElementById('toggleRightLogo').checked = !!m.showRightLogo;
+      }
+
+      function saveSchoolMeta() {
+        const m = appState.meta;
+        m.sanstha = document.getElementById('metaSanstha').value.trim();
+        m.school = document.getElementById('metaSchool').value.trim();
+        m.year = document.getElementById('metaYear').value.trim();
+        m.indexNo = document.getElementById('metaIndexNo').value.trim();
+        m.std = document.getElementById('metaStdSelect').value;
+        m.div = document.getElementById('metaDiv').value.trim();
+
+        m.sigShowClassTeacher = document.getElementById('sigShowClassTeacher').checked;
+        m.classTeacher = document.getElementById('metaClassTeacher').value.trim();
+
+        m.sigShowChecker = document.getElementById('sigShowChecker').checked;
+        m.checkerName = document.getElementById('metaCheckerName').value.trim();
+
+        m.sigShowSupervisor = document.getElementById('sigShowSupervisor').checked;
+        m.supervisorName = document.getElementById('metaSupervisorName').value.trim();
+
+        m.sigShowHead = document.getElementById('sigShowHead').checked;
+        m.headRole = document.getElementById('metaHeadRole').value;
+
+        m.sigShowParent = document.getElementById('sigShowParent').checked;
+
+        m.optShowGradeTable = document.getElementById('optShowGradeTable').checked;
+        m.optShowNote = document.getElementById('optShowNote').checked;
+
+        const prevNext = m.noteNextClass;
+        const prevDate = m.noteReopenDate;
+        const newNext = document.getElementById('noteNextClass').value.trim() || "पुढील वर्गात";
+        const newDate = document.getElementById('noteReopenDate').value.trim() || "१५/०६/२०२६";
+        let customTxt = document.getElementById('noteCustomText').value.trim();
+
+        if (!customTxt || prevNext !== newNext || prevDate !== newDate) {
+          customTxt = `सूचना: शाळा उन्हाळी सुट्टीनंतर ${newNext} दिनांक ${newDate} रोजी नियमित वेळेप्रमाणे भरेल.`;
+          document.getElementById('noteCustomText').value = customTxt;
+        }
+        m.noteNextClass = newNext;
+        m.noteReopenDate = newDate;
+        m.noteCustomText = customTxt;
+
+        saveState();
+        renderAll();
+        showToast("✅ सर्व सेटिंग्ज व बदल जतन झाले!");
+      }
+
+      function syncGradeTableToggle(val) {
+        appState.meta.optShowGradeTable = !!val;
+        saveState();
+        renderAll();
+        showToast(val ? "✅ श्रेणी तक्ता कार्डवर छापला जाईल." : "श्रेणी तक्ता कार्डवरून लपवला आहे.");
+      }
+
+      function syncNoteToggle(val) {
+        appState.meta.optShowNote = !!val;
+        saveState();
+        renderAll();
+        showToast(val ? "✅ विशेष सूचना कार्डवर छापली जाईल." : "विशेष सूचना कार्डवरून लपवली आहे.");
+      }
+
+      function onStandardPresetPrompt() {
+        const std = document.getElementById('metaStdSelect').value;
+        appState.meta.std = std;
+        saveState();
+        renderAll();
+      }
+
+      function applyStandardTemplate(stdName) {
+        openConfirmModal(
+          `${stdName} — महाराष्ट्र शासन निकाल आराखडा लागू करा`,
+          `यामुळे "${stdName}" साठी महाराष्ट्र शासन परिपत्रकानुसार परीक्षांचे प्रकार, विषय रचना व इयत्तानिहाय श्रेणी तक्ता आपोआप सेट होईल. पुढे जायचे का?`,
+          () => {
+            const preset = getStandardPreset(stdName);
+            appState.meta.std = stdName;
+            appState.meta.bestOf5 = preset.bestOf5;
+            appState.exams = preset.exams;
+            appState.subjects = preset.subjects;
+            activeExamId = appState.exams[0].id;
+            saveState();
+            populateAllDropdowns();
+            renderAll();
+            showToast(`⚡ ${stdName} साठी शासन परिपत्रक आराखडा लागू झाला!`);
+          }
+        );
+      }
+
+      function uploadLogoImage(event, side) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          if (side === 'left') {
+            appState.meta.leftLogo = e.target.result;
+          } else {
+            appState.meta.rightLogo = e.target.result;
+            appState.meta.showRightLogo = true;
+          }
+          saveState();
+          renderAll();
+          showToast("🖼️ शाळेचा नवीन लोगो यशस्वीरित्या अपलोड झाला!");
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function setBuiltInLogo(side, type) {
+        const uri = type === 'vidya' ? SVG_VIDYA_LOGO : SVG_MAHARASHTRA_EMBLEM;
+        if (side === 'left') appState.meta.leftLogo = uri;
+        else {
+          appState.meta.rightLogo = uri;
+          appState.meta.showRightLogo = true;
+        }
+        saveState();
+        renderAll();
+        showToast("✅ लोगो अपडेट केला!");
+      }
+
+      function toggleRightLogoVisibility() {
+        appState.meta.showRightLogo = document.getElementById('toggleRightLogo').checked;
+        saveState();
+        renderAll();
+      }
+
+      function clearRightLogo() {
+        appState.meta.showRightLogo = false;
+        document.getElementById('toggleRightLogo').checked = false;
+        saveState();
+        renderAll();
+        showToast("उजवा लोगो लपवला आहे.");
+      }
+
+      // ==================== 10. EXAM & SUBJECT CONFIG ====================
+      function renderExamAndSubjectConfig() {
+        document.getElementById('enableBestOf5').checked = !!appState.meta.bestOf5;
+        document.getElementById('gradeRuleStdLabel').textContent = appState.meta.std;
+        document.getElementById('optShowGradeTable2').checked = appState.meta.optShowGradeTable !== false;
+        document.getElementById('govtGradeRuleDetails').innerHTML = getGovtCircularGradeInfoHTML(appState.meta.std);
+
+        document.getElementById('examConfigBody').innerHTML = appState.exams.map((ex, idx) => `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 text-center font-bold text-slate-600">${idx + 1}</td>
+            <td class="p-2">
+              <input type="text" value="${escapeHtml(ex.name)}" onchange="updateExamField(${idx}, 'name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-900">
+            </td>
+            <td class="p-2 text-center">
+              <select onchange="updateExamField(${idx}, 'type', this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                <option value="unit" ${ex.type === 'unit' ? 'selected' : ''}>घटक चाचणी (Unit)</option>
+                <option value="term1" ${ex.type === 'term1' ? 'selected' : ''}>सत्र १ (Term 1)</option>
+                <option value="term2" ${ex.type === 'term2' ? 'selected' : ''}>सत्र २ (Term 2)</option>
+                <option value="other" ${ex.type === 'other' ? 'selected' : ''}>इतर / सराव</option>
+              </select>
+            </td>
+            <td class="p-2 text-center">
+              <input type="number" min="5" max="500" value="${ex.maxScale}" onchange="updateExamField(${idx}, 'maxScale', Number(this.value))" class="w-24 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold text-emerald-900">
+            </td>
+            <td class="p-2 text-center">
+              <input type="checkbox" ${ex.includeAnnual ? 'checked' : ''} onchange="updateExamField(${idx}, 'includeAnnual', this.checked)" class="w-4 h-4 rounded text-emerald-600">
+            </td>
+            <td class="p-2 text-center">
+              <button onclick="deleteExam(${idx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">काढा</button>
+            </td>
+          </tr>
+        `).join('');
+
+        document.getElementById('subjectConfigBody').innerHTML = appState.subjects.map((s, idx) => {
+          const tot = (Number(s.wMax) || 0) + (Number(s.oMax) || 0);
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 text-center font-bold text-slate-600">${idx + 1}</td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(s.name)}" onchange="updateSubjectField(${idx}, 'name', this.value)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold text-slate-900">
+              </td>
+              <td class="p-2 text-center">
+                <select onchange="updateSubjectField(${idx}, 'mode', this.value)" class="px-2 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="marks" ${s.mode === 'marks' ? 'selected' : ''}>गुण (Marks)</option>
+                  <option value="grade" ${s.mode === 'grade' ? 'selected' : ''}>श्रेणी (Grade)</option>
+                </select>
+              </td>
+              <td class="p-2 text-center">
+                <input type="number" min="0" max="200" value="${s.wMax}" onchange="updateSubjectField(${idx}, 'wMax', Number(this.value))" class="w-20 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold">
+              </td>
+              <td class="p-2 text-center">
+                <input type="number" min="0" max="100" value="${s.oMax}" onchange="updateSubjectField(${idx}, 'oMax', Number(this.value))" class="w-20 px-2 py-1.5 rounded-lg border border-slate-300 text-center font-bold">
+              </td>
+              <td class="p-2 text-center font-extrabold text-emerald-800">${tot}</td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(s.teacher || '')}" placeholder="शिक्षकाचे नाव" onchange="updateSubjectField(${idx}, 'teacher', this.value)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 text-xs">
+              </td>
+              <td class="p-2 text-center">
+                <button onclick="deleteSubject(${idx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">काढा</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function updateExamField(idx, key, val) {
+        if (key === 'maxScale' && (!val || val < 1)) val = 20;
+        appState.exams[idx][key] = val;
+        saveState();
+        populateAllDropdowns();
+        renderAll();
+        showToast("✅ परीक्षा माहिती अपडेट झाली!");
+      }
+
+      function addExam() {
+        const id = "ex_" + Date.now();
+        appState.exams.push({
+          id,
+          name: `नवीन परीक्षा ${appState.exams.length + 1}`,
+          type: "other",
+          maxScale: 50,
+          includeAnnual: true
+        });
+        saveState();
+        populateAllDropdowns();
+        renderAll();
+        showToast("➕ नवीन परीक्षा जोडली गेली!");
+      }
+
+      function deleteExam(idx) {
+        if (appState.exams.length <= 1) {
+          showToast("⚠️ किमान एक परीक्षा असणे आवश्यक आहे.");
+          return;
+        }
+        openConfirmModal("परीक्षा काढून टाका", `"${appState.exams[idx].name}" ही परीक्षा काढून टाकायची का?`, () => {
+          appState.exams.splice(idx, 1);
+          saveState();
+          populateAllDropdowns();
+          renderAll();
+          showToast("परीक्षा काढून टाकली.");
+        });
+      }
+
+      function updateSubjectField(idx, key, val) {
+        appState.subjects[idx][key] = val;
+        saveState();
+        populateAllDropdowns();
+        renderAll();
+        showToast("✅ विषय माहिती अपडेट झाली!");
+      }
+
+      function addSubject() {
+        const id = "subj_" + Date.now();
+        appState.subjects.push({
+          id,
+          name: `नवीन विषय ${appState.subjects.length + 1}`,
+          mode: "marks",
+          wMax: 80,
+          oMax: 20,
+          teacher: "सुदर्शन"
+        });
+        saveState();
+        populateAllDropdowns();
+        renderAll();
+        showToast("➕ नवीन विषय जोडला गेला!");
+      }
+
+      function deleteSubject(idx) {
+        if (appState.subjects.length <= 1) {
+          showToast("⚠️ किमान एक विषय असणे आवश्यक आहे.");
+          return;
+        }
+        openConfirmModal("विषय काढून टाका", `"${appState.subjects[idx].name}" हा विषय काढून टाकायचा का?`, () => {
+          appState.subjects.splice(idx, 1);
+          saveState();
+          populateAllDropdowns();
+          renderAll();
+          showToast("विषय काढून टाकला.");
+        });
+      }
+
+      function toggleBestOf5() {
+        appState.meta.bestOf5 = document.getElementById('enableBestOf5').checked;
+        saveState();
+        renderAll();
+        showToast(appState.meta.bestOf5 ? "✅ Best of 5 नियम लागू केला!" : "सर्व विषय (१००%) नियम लागू केला!");
+      }
+
+      // ==================== 11. STUDENT ROSTER ====================
+      function renderRosterTable() {
+        const q = (document.getElementById('rosterSearchInput')?.value || "").toLowerCase().trim();
+        const filtered = appState.students.filter(s =>
+          s.name.toLowerCase().includes(q) || String(s.roll).toLowerCase().includes(q)
+        );
+
+        document.getElementById('rosterTableBody').innerHTML = filtered.map((s, idx) => {
+          const realIdx = appState.students.findIndex(x => x.id === s.id);
+          return `
+            <tr class="hover:bg-emerald-50/40">
+              <td class="p-2 text-center font-bold text-slate-600">${idx + 1}</td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(s.roll)}" onchange="updateStudentField(${realIdx}, 'roll', this.value)" class="w-full px-2 py-1 rounded border border-slate-300 font-bold text-emerald-950">
+              </td>
+              <td class="p-2">
+                <input type="text" value="${escapeHtml(s.name)}" onchange="updateStudentField(${realIdx}, 'name', this.value)" class="w-full px-2 py-1 rounded border border-slate-300 font-semibold">
+              </td>
+              <td class="p-2 text-center">
+                <select onchange="updateStudentField(${realIdx}, 'cat', Number(this.value))" class="px-2 py-1 rounded border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="0" ${s.cat === 0 ? 'selected' : ''}>खुला (0)</option>
+                  <option value="1" ${s.cat === 1 ? 'selected' : ''}>मागासवर्गीय (1)</option>
+                </select>
+              </td>
+              <td class="p-2 text-center">
+                <select onchange="updateStudentField(${realIdx}, 'gen', this.value)" class="px-2 py-1 rounded border border-slate-300 text-xs font-semibold bg-white">
+                  <option value="B" ${s.gen === 'B' ? 'selected' : ''}>B (मुलगा)</option>
+                  <option value="G" ${s.gen === 'G' ? 'selected' : ''}>G (मुलगी)</option>
+                </select>
+              </td>
+              <td class="p-2 text-center">
+                <button onclick="deleteStudent(${realIdx})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">काढा</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function updateStudentField(idx, key, val) {
+        appState.students[idx][key] = val;
+        saveState();
+        populateAllDropdowns();
+        showToast("✅ विद्यार्थी माहिती जतन झाली!");
+      }
+
+      function addNewStudent() {
+        const nextRoll = String(appState.students.length + 101);
+        appState.students.push({
+          id: "st_" + Date.now(),
+          roll: nextRoll,
+          name: `नवीन विद्यार्थी ${appState.students.length + 1}`,
+          cat: 0,
+          gen: "B",
+          marks: {}
+        });
+        saveState();
+        populateAllDropdowns();
+        renderRosterTable();
+        showToast("➕ नवीन विद्यार्थी यादीत जोडला!");
+      }
+
+      function quickAddStudentSubmit() {
+        const roll = document.getElementById('quickAddRoll').value.trim() || String(appState.students.length + 101);
+        const name = document.getElementById('quickAddName').value.trim();
+        const cat = Number(document.getElementById('quickAddCat').value);
+        const gen = document.getElementById('quickAddGen').value;
+
+        if (!name) {
+          showToast("⚠️ कृपया विद्यार्थ्याचे नाव टाइप करा.");
+          return;
+        }
+        appState.students.push({
+          id: "st_" + Date.now(),
+          roll,
+          name,
+          cat,
+          gen,
+          marks: {}
+        });
+        document.getElementById('quickAddRoll').value = "";
+        document.getElementById('quickAddName').value = "";
+        saveState();
+        populateAllDropdowns();
+        renderRosterTable();
+        showToast(`✅ "${name}" यादीत जोडले गेले!`);
+      }
+
+      function deleteStudent(idx) {
+        openConfirmModal("विद्यार्थी काढा", `"${appState.students[idx].name}" या विद्यार्थ्याची नोंद काढायची का?`, () => {
+          appState.students.splice(idx, 1);
+          saveState();
+          populateAllDropdowns();
+          renderAll();
+          showToast("विद्यार्थी यादीतून काढला.");
+        });
+      }
+
+      function openBulkModal() {
+        document.getElementById('bulkModal').classList.remove('hidden');
+        document.getElementById('bulkModal').classList.add('flex');
+      }
+
+      function closeBulkModal() {
+        document.getElementById('bulkModal').classList.add('hidden');
+        document.getElementById('bulkModal').classList.remove('flex');
+      }
+
+      function downloadSampleCSV() {
+        const csv = "\uFEFFपरीक्षा_क्रमांक,विद्यार्थ्याचे_पूर्ण_नाव,प्रवर्ग_0_किंवा_1,लिंग_B_किंवा_G\n101,तनया,0,G\n102,करण,0,B\n103,ज्ञानराज,0,B\n104,ज्ञानेश्वरी,0,G";
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "Sample_Students_Bulk_Upload.csv";
+        a.click();
+      }
+
+      function handleBulkCsvFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          document.getElementById('bulkTextArea').value = e.target.result;
+          showToast("📂 CSV फाईल वाचली आहे. आता 'विद्यार्थी यादी समाविष्ट करा' दाबा.");
+        };
+        reader.readAsText(file, "UTF-8");
+      }
+
+      function processBulkStudents() {
+        const raw = document.getElementById('bulkTextArea').value.trim();
+        if (!raw) {
+          showToast("⚠️ कृपया विद्यार्थी यादी पेस्ट करा किंवा CSV निवडा.");
+          return;
+        }
+        const replaceMode = document.getElementById('bulkReplaceMode').checked;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const newStudents = [];
+        let autoRoll = replaceMode ? 101 : (appState.students.length + 101);
+
+        lines.forEach((line, idx) => {
+          if (idx === 0 && (line.includes("विद्यार्थ्याचे") || line.toLowerCase().includes("name"))) return;
+          const parts = line.includes('\t') ? line.split('\t') : (line.includes(',') ? line.split(',') : line.split(';'));
+          const clean = parts.map(p => p.trim().replace(/^"|"$/g, ''));
+
+          let roll = "", name = "", cat = 0, gen = "B";
+          if (clean.length === 1) {
+            roll = String(autoRoll++);
+            name = clean[0];
+          } else {
+            roll = clean[0] || String(autoRoll++);
+            name = clean[1] || "";
+            cat = (clean[2] === "1" || (clean[2] && clean[2].includes("मागास"))) ? 1 : 0;
+            gen = (clean[3] && (clean[3].toUpperCase() === "G" || clean[3].includes("मुलगी") || clean[3].toUpperCase() === "F")) ? "G" : "B";
+          }
+
+          if (name) {
+            newStudents.push({
+              id: "st_" + Date.now() + "_" + idx,
+              roll,
+              name,
+              cat,
+              gen,
+              marks: {}
+            });
+          }
+        });
+
+        if (newStudents.length === 0) {
+          showToast("⚠️ वैध विद्यार्थी नावे सापडली नाहीत.");
+          return;
+        }
+
+        if (replaceMode) {
+          appState.students = newStudents;
+        } else {
+          appState.students.push(...newStudents);
+        }
+
+        saveState();
+        populateAllDropdowns();
+        renderAll();
+        closeBulkModal();
+        document.getElementById('bulkTextArea').value = "";
+        showToast(`✅ ${newStudents.length} विद्यार्थी यशस्वीरित्या अपलोड केले गेले!`);
+      }
+
+      // ==================== 12. MARK ENTRY GRID ====================
+      function renderMarkEntryGrid() {
+        const exId = document.getElementById('entryExamSelect')?.value || appState.exams[0]?.id;
+        const subjId = document.getElementById('entrySubjectSelect')?.value || appState.subjects[0]?.id;
+        const exam = appState.exams.find(e => e.id === exId) || appState.exams[0];
+        const subj = appState.subjects.find(s => s.id === subjId) || appState.subjects[0];
+        if (!exam || !subj) return;
+
+        const limits = getExamSubjectMax(exam, subj);
+        const hasOral = limits.oMax > 0;
+
+        document.getElementById('entryBannerInfo').innerHTML = `
+          <span>परीक्षा: <strong>${escapeHtml(exam.name)}</strong> • विषय: <strong>${escapeHtml(subj.name)}</strong> (${subj.mode === 'grade' ? 'श्रेणी विषय' : 'गुण विषय'})</span>
+          <span>विषय शिक्षक: <strong>${escapeHtml(subj.teacher || appState.meta.classTeacher || '-')}</strong> • कमाल गुण: <strong>${limits.totalMax}</strong></span>
+        `;
+
+        document.getElementById('markEntryHead').innerHTML = `
+          <tr>
+            <th class="p-2.5 text-center w-14">क्र.</th>
+            <th class="p-2.5 text-left w-28">परीक्षा क्र.</th>
+            <th class="p-2.5 text-left">विद्यार्थ्याचे नाव</th>
+            <th class="p-2.5 text-center w-36">${hasOral ? `लेखी / भाग १ (कमाल ${limits.wMax})` : `प्राप्त गुण (कमाल ${limits.wMax})`}</th>
+            ${hasOral ? `<th class="p-2.5 text-center w-36">तोंडी / प्रात्य. (कमाल ${limits.oMax})</th>` : ''}
+            <th class="p-2.5 text-center w-28 bg-emerald-800">एकूण (${limits.totalMax})</th>
+            <th class="p-2.5 text-center w-32">श्रेणी (${escapeHtml(appState.meta.std)})</th>
+          </tr>
+        `;
+
+        document.getElementById('markEntryBody').innerHTML = appState.students.map((st, idx) => {
+          const pair = (st.marks && st.marks[exam.id] && st.marks[exam.id][subj.id]) || ["", ""];
+          const ev = evaluateStudentExam(st, exam).subjectResults[subj.id];
+          const totalDisplay = ev.isAB ? `<span class="text-rose-600 font-bold">AB</span>` : (ev.isEmpty ? "-" : ev.total);
+
+          return `
+            <tr class="hover:bg-emerald-50/40">
+              <td class="p-2 text-center text-slate-500 font-semibold">${idx + 1}</td>
+              <td class="p-2 font-bold text-emerald-950">${escapeHtml(st.roll)}</td>
+              <td class="p-2 font-semibold text-slate-800">${escapeHtml(st.name)}</td>
+              <td class="p-2 text-center">
+                <input type="text" value="${escapeHtml(pair[0] ?? '')}"
+                  onchange="onMarkCellChange('${st.id}', '${exam.id}', '${subj.id}', 0, this.value, ${limits.wMax})"
+                  onkeydown="handleGridNav(event)"
+                  class="mark-input w-24 px-2 py-1 text-center rounded border border-slate-300 font-bold">
+              </td>
+              ${hasOral ? `
+                <td class="p-2 text-center">
+                  <input type="text" value="${escapeHtml(pair[1] ?? '')}"
+                    onchange="onMarkCellChange('${st.id}', '${exam.id}', '${subj.id}', 1, this.value, ${limits.oMax})"
+                    onkeydown="handleGridNav(event)"
+                    class="mark-input w-24 px-2 py-1 text-center rounded border border-slate-300 font-bold">
+                </td>
+              ` : ''}
+              <td id="cellTot_${st.id}" class="p-2 text-center font-extrabold text-emerald-950 bg-emerald-50/50">${totalDisplay}</td>
+              <td id="cellGrd_${st.id}" class="p-2 text-center font-bold">${ev.isEmpty ? '-' : ev.grade}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function onMarkCellChange(stId, exId, subjId, slot, rawVal, maxLimit) {
+        const st = appState.students.find(s => s.id === stId);
+        if (!st) return;
+        if (!st.marks) st.marks = {};
+        if (!st.marks[exId]) st.marks[exId] = {};
+        if (!st.marks[exId][subjId]) st.marks[exId][subjId] = ["", ""];
+
+        const trimmed = String(rawVal).trim();
+        if (trimmed.toUpperCase() === "AB") {
+          st.marks[exId][subjId][slot] = "AB";
+        } else if (trimmed === "") {
+          st.marks[exId][subjId][slot] = "";
+        } else {
+          let num = Number(trimmed);
+          if (isNaN(num) || num < 0) num = 0;
+          if (num > maxLimit) {
+            num = maxLimit;
+            showToast(`⚠️ कमाल गुण मर्यादा ${maxLimit} आहे.`);
+          }
+          st.marks[exId][subjId][slot] = num;
+        }
+
+        saveState();
+        const exam = appState.exams.find(e => e.id === exId);
+        const ev = evaluateStudentExam(st, exam).subjectResults[subjId];
+        const totEl = document.getElementById(`cellTot_${stId}`);
+        const grdEl = document.getElementById(`cellGrd_${stId}`);
+        if (totEl) totEl.innerHTML = ev.isAB ? `<span class="text-rose-600 font-bold">AB</span>` : (ev.isEmpty ? "-" : ev.total);
+        if (grdEl) grdEl.textContent = ev.isEmpty ? "-" : ev.grade;
+      }
+
+      function handleGridNav(e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const inputs = Array.from(document.querySelectorAll('#markEntryBody .mark-input'));
+          const idx = inputs.indexOf(e.target);
+          if (idx >= 0 && idx + 1 < inputs.length) {
+            inputs[idx + 1].focus();
+            inputs[idx + 1].select();
+          }
+        }
+      }
+
+      // ==================== 13. EXAM-WISE RESULT SHEET ====================
+      function renderExamResultTable() {
+        const mode = document.getElementById('resultSheetExamSelect')?.value || activeExamId;
+        if (mode === "ANNUAL") {
+          switchTab('consolidated');
+          return;
+        }
+        const exam = appState.exams.find(e => e.id === mode) || appState.exams[0];
+        if (!exam) return;
+
+        document.getElementById('examResultLetterhead').innerHTML = buildPrintLetterheadHTML(`${exam.name} — एकत्रित गुणतक्ता`);
+
+        const q = (document.getElementById('examResultSearch')?.value || "").toLowerCase().trim();
+        const filt = document.getElementById('examResultFilter')?.value || "ALL";
+        const evalList = getEvaluatedList(exam.id).filter(r => {
+          const matchQ = r.student.name.toLowerCase().includes(q) || String(r.student.roll).toLowerCase().includes(q);
+          if (!matchQ) return false;
+          if (filt === "ALL") return true;
+          return r.status === filt;
+        });
+
+        const subjHeaders = appState.subjects.map(s => {
+          const lim = getExamSubjectMax(exam, s);
+          return `<th class="p-2 border border-emerald-800">${escapeHtml(s.name)}<br><span class="text-[10px] font-normal text-amber-300">(${s.mode === 'grade' ? 'श्रेणी' : lim.totalMax})</span></th>`;
+        }).join('');
+
+        document.getElementById('examResultHead').innerHTML = `
+          <tr>
+            <th class="p-2 border border-emerald-800">क्र.</th>
+            <th class="p-2 border border-emerald-800 text-left">विद्यार्थ्याचे नाव</th>
+            ${subjHeaders}
+            <th class="p-2 border border-emerald-800 bg-emerald-800">एकूण गुण</th>
+            <th class="p-2 border border-emerald-800">टक्केवारी (%)</th>
+            <th class="p-2 border border-emerald-800">श्रेणी</th>
+            <th class="p-2 border border-emerald-800">शेरा</th>
+            <th class="p-2 border border-emerald-800">क्रमांक</th>
+          </tr>
+        `;
+
+        document.getElementById('examResultBody').innerHTML = evalList.map(r => {
+          const cols = appState.subjects.map(s => {
+            const sr = r.subjectResults[s.id];
+            if (sr.isEmpty) return `<td class="p-2 border border-slate-200 text-center text-slate-400">-</td>`;
+            if (sr.isAB) return `<td class="p-2 border border-slate-200 text-center font-bold text-rose-600">AB</td>`;
+            if (s.mode === 'grade') return `<td class="p-2 border border-slate-200 text-center font-bold text-teal-800">${sr.grade}</td>`;
+            const failCls = !sr.isPass ? "bg-rose-100 text-rose-800 font-extrabold" : "text-slate-900 font-semibold";
+            return `<td class="p-2 border border-slate-200 text-center ${failCls}">${sr.total}</td>`;
+          }).join('');
+
+          return `
+            <tr class="hover:bg-emerald-50/40">
+              <td class="p-2 border border-slate-200 text-center font-bold">${escapeHtml(r.student.roll)}</td>
+              <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(r.student.name)}</td>
+              ${cols}
+              <td class="p-2 border border-slate-200 text-center font-extrabold bg-emerald-50/50">${r.effectiveObtained}/${r.effectiveMax}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold">${r.status === 'AB' ? '-' : r.percentage.toFixed(2) + '%'}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold">${r.overallGrade}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold ${r.status === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}">${r.statusLabel}</td>
+              <td class="p-2 border border-slate-200 text-center font-extrabold">${r.rank}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ==================== 14. CONSOLIDATED ANNUAL REGISTER ====================
+      function renderConsolidatedTable() {
+        const includedNames = appState.exams.filter(e => e.includeAnnual).map(e => e.name).join(" + ");
+        document.getElementById('consolidatedLetterhead').innerHTML = buildPrintLetterheadHTML(`एकत्रित वार्षिक निकाल नोंदवही (${includedNames})`);
+
+        const q = (document.getElementById('consolidatedSearch')?.value || "").toLowerCase().trim();
+        const filt = document.getElementById('consolidatedFilter')?.value || "ALL";
+        const evalList = getEvaluatedList("ANNUAL").filter(r => {
+          const matchQ = r.student.name.toLowerCase().includes(q) || String(r.student.roll).toLowerCase().includes(q);
+          if (!matchQ) return false;
+          if (filt === "ALL") return true;
+          return r.status === filt;
+        });
+
+        const subjHeaders = appState.subjects.map(s =>
+          `<th class="p-2 border border-emerald-800">${escapeHtml(s.name)}<br><span class="text-[10px] font-normal text-amber-300">${s.mode === 'grade' ? 'श्रेणी' : 'सरासरी %'}</span></th>`
+        ).join('');
+
+        document.getElementById('consolidatedHead').innerHTML = `
+          <tr>
+            <th class="p-2 border border-emerald-800">क्र.</th>
+            <th class="p-2 border border-emerald-800 text-left">विद्यार्थ्याचे नाव</th>
+            ${subjHeaders}
+            <th class="p-2 border border-emerald-800 bg-teal-900">संकलित एकूण</th>
+            <th class="p-2 border border-emerald-800 bg-teal-900">टक्केवारी (%)</th>
+            <th class="p-2 border border-emerald-800">श्रेणी</th>
+            <th class="p-2 border border-emerald-800">वार्षिक निकाल शेरा</th>
+            <th class="p-2 border border-emerald-800">क्रमांक</th>
+          </tr>
+        `;
+
+        document.getElementById('consolidatedBody').innerHTML = evalList.map(r => {
+          const cols = appState.subjects.map(s => {
+            const sr = r.subjectResults[s.id];
+            if (sr.isEmpty) return `<td class="p-2 border border-slate-200 text-center text-slate-400">-</td>`;
+            if (sr.isAB) return `<td class="p-2 border border-slate-200 text-center font-bold text-rose-600">AB</td>`;
+            if (s.mode === 'grade') return `<td class="p-2 border border-slate-200 text-center font-bold text-teal-800">${sr.grade}</td>`;
+            const failCls = !sr.isPass ? "bg-rose-100 text-rose-800 font-extrabold" : "font-semibold";
+            return `<td class="p-2 border border-slate-200 text-center ${failCls}">${sr.avg100} <span class="text-[10px] text-slate-400">(${sr.total}/${sr.max})</span></td>`;
+          }).join('');
+
+          return `
+            <tr class="hover:bg-emerald-50/40">
+              <td class="p-2 border border-slate-200 text-center font-bold">${escapeHtml(r.student.roll)}</td>
+              <td class="p-2 border border-slate-200 font-semibold">${escapeHtml(r.student.name)}</td>
+              ${cols}
+              <td class="p-2 border border-slate-200 text-center font-extrabold bg-emerald-50/50">${r.effectiveObtained}/${r.effectiveMax}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold">${r.status === 'AB' ? '-' : r.percentage.toFixed(2) + '%'}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold">${r.overallGrade}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold ${r.status === 'PASS' ? 'text-emerald-700' : 'text-rose-700'}">${r.statusLabel}</td>
+              <td class="p-2 border border-slate-200 text-center font-extrabold">${r.rank}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // ==================== 15. REPORT CARDS (A4 / LEGAL PORTRAIT PRINT) ====================
+      function buildReportCardGradeLegendHTML(stdName) {
+        const grp = getStdGroup(stdName);
+        if (grp === "PRIMARY_1_8") {
+          return `
+            <div class="text-[10px] text-slate-700 border border-slate-400 rounded-lg p-2 mb-3 bg-slate-50">
+              <strong>महाराष्ट्र शासन परिपत्रक श्रेणी तक्ता (इ. १ ली ते ८ वी):</strong> अ-१ (९१%–१००%) • अ-२ (८१%–९०%) • ब-१ (७१%–८०%) • ब-२ (६१%–७०%) • क-१ (५१%–६०%) • क-२ (४१%–५०%) • ड (३३%–४०% - उत्तीर्ण) • ई-१ (२१%–३२%) • ई-२ (२०% व खाली)
+            </div>
+          `;
+        }
+        if (grp === "SECONDARY_9_10") {
+          return `
+            <div class="text-[10px] text-slate-700 border border-slate-400 rounded-lg p-2 mb-3 bg-slate-50">
+              <strong>महाराष्ट्र राज्य माध्यमिक मंडळ श्रेणी तक्ता (इ. ९ वी व १० वी):</strong> विशेष प्राविण्य A+ (७५% व अधिक) • प्रथम श्रेणी A (६०% ते ७४.९९%) • द्वितीय श्रेणी B (४५% ते ५९.९९%) • उत्तीर्ण श्रेणी C (३५% ते ४४.९९%) • अनुत्तीर्ण D (३५% पेक्षा कमी)
+            </div>
+          `;
+        }
+        return `
+          <div class="text-[10px] text-slate-700 border border-slate-400 rounded-lg p-2 mb-3 bg-slate-50">
+            <strong>महाराष्ट्र राज्य उच्च माध्यमिक मंडळ श्रेणी तक्ता (इ. ११ वी व १२ वी):</strong> विशेष प्राविण्य (७५% व अधिक) • प्रथम श्रेणी (६०% ते ७४.९९%) • द्वितीय श्रेणी (४५% ते ५९.९९%) • उत्तीर्ण श्रेणी (३५% ते ४४.९९%) • अनुत्तीर्ण (३५% पेक्षा कमी) | श्रेणी विषय (EVS/शा.शि.): A (६०%+), B (४५%-५९%), C (३५%-४४%), D (&lt;३५%)
+          </div>
+        `;
+      }
+
+      function buildSignaturesHTML(m) {
+        const slots = [];
+        if (m.sigShowClassTeacher !== false) {
+          slots.push(`
+            <div>
+              <div class="h-9"></div>
+              <p class="border-t border-slate-700 pt-1 mx-2">वर्गशिक्षक स्वाक्षरी${m.classTeacher ? `<br><span class="font-normal text-[10px]">(${escapeHtml(m.classTeacher)})</span>` : ''}</p>
+            </div>
+          `);
+        }
+        if (m.sigShowChecker !== false) {
+          slots.push(`
+            <div>
+              <div class="h-9"></div>
+              <p class="border-t border-slate-700 pt-1 mx-2">तपासणीस स्वाक्षरी${m.checkerName ? `<br><span class="font-normal text-[10px]">(${escapeHtml(m.checkerName)})</span>` : ''}</p>
+            </div>
+          `);
+        }
+        if (m.sigShowSupervisor !== false) {
+          slots.push(`
+            <div>
+              <div class="h-9"></div>
+              <p class="border-t border-slate-700 pt-1 mx-2">पर्यवेक्षक स्वाक्षरी${m.supervisorName ? `<br><span class="font-normal text-[10px]">(${escapeHtml(m.supervisorName)})</span>` : ''}</p>
+            </div>
+          `);
+        }
+        if (m.sigShowParent !== false) {
+          slots.push(`
+            <div>
+              <div class="h-9"></div>
+              <p class="border-t border-slate-700 pt-1 mx-2">पालक स्वाक्षरी</p>
+            </div>
+          `);
+        }
+        if (m.sigShowHead !== false) {
+          slots.push(`
+            <div>
+              <div class="h-9"></div>
+              <p class="border-t border-slate-700 pt-1 mx-2">${escapeHtml(m.headRole || 'मुख्याध्यापक')} स्वाक्षरी व शिक्का</p>
+            </div>
+          `);
+        }
+
+        if (slots.length === 0) return "";
+        const colClass = slots.length === 1 ? "grid-cols-1" :
+                         slots.length === 2 ? "grid-cols-2" :
+                         slots.length === 3 ? "grid-cols-3" :
+                         slots.length === 4 ? "grid-cols-4" : "grid-cols-5";
+
+        return `
+          <div class="grid ${colClass} gap-2 pt-4 text-center text-[11px] font-bold text-slate-900">
+            ${slots.join('')}
+          </div>
+        `;
+      }
+
+      function buildSingleReportCardHTML(student, examMode, rankMap) {
+        const m = appState.meta;
+        const leftLogo = m.leftLogo || SVG_MAHARASHTRA_EMBLEM;
+        const rightLogoHTML = (m.showRightLogo && m.rightLogo)
+          ? `<div class="w-16 h-16 shrink-0 flex items-center justify-center bg-white rounded-xl border border-slate-300 p-1 overflow-hidden">
+               <img src="${m.rightLogo}" alt="चिन्ह" class="w-full h-full object-contain">
+             </div>`
+          : `<div class="w-16 shrink-0"></div>`;
+
+        const isAnnual = examMode === "ANNUAL";
+        const targetExam = isAnnual ? null : (appState.exams.find(e => e.id === examMode) || appState.exams[0]);
+        const cardHeading = isAnnual ? "वार्षिक प्रगतीपत्रक (संकलित निकाल कार्ड)" : `${targetExam.name} — वैयक्तिक गुणपत्रक`;
+
+        const evalData = isAnnual ? evaluateStudentConsolidated(student) : evaluateStudentExam(student, targetExam);
+        evalData.rank = rankMap[student.id] || "-";
+
+        const includedExams = appState.exams.filter(e => e.includeAnnual);
+        const annualExams = includedExams.length > 0 ? includedExams : appState.exams;
+
+        let tableHeaderHTML = "";
+        let tableRowsHTML = "";
+
+        if (isAnnual) {
+          const examCols = annualExams.map(ex => `<th class="p-1.5 border border-slate-700 text-center">${escapeHtml(ex.name)}<br><span class="text-[9px] font-normal">(${ex.maxScale})</span></th>`).join('');
+          tableHeaderHTML = `
+            <tr class="bg-emerald-950 text-white text-[11px]">
+              <th class="p-1.5 border border-slate-700 text-center w-10">अ.क्र.</th>
+              <th class="p-1.5 border border-slate-700 text-left">विषयाचे नाव</th>
+              ${examCols}
+              <th class="p-1.5 border border-slate-700 text-center bg-teal-900">एकूण संकलित</th>
+              <th class="p-1.5 border border-slate-700 text-center bg-emerald-800">सरासरी (१००)</th>
+              <th class="p-1.5 border border-slate-700 text-center">श्रेणी</th>
+            </tr>
+          `;
+
+          tableRowsHTML = appState.subjects.map((subj, idx) => {
+            const sr = evalData.subjectResults[subj.id];
+            const perExamTds = annualExams.map(ex => {
+              const exEv = evaluateStudentExam(student, ex).subjectResults[subj.id];
+              const val = exEv.isAB ? "AB" : (exEv.isEmpty ? "-" : (subj.mode === 'grade' ? exEv.grade : exEv.total));
+              return `<td class="p-1.5 border border-slate-400 text-center">${val}</td>`;
+            }).join('');
+
+            const totStr = sr.isAB ? "AB" : (sr.isEmpty ? "-" : (subj.mode === 'grade' ? sr.grade : `${sr.total}/${sr.max}`));
+            const avgStr = sr.isAB ? "AB" : (sr.isEmpty ? "-" : (subj.mode === 'grade' ? "-" : sr.avg100));
+            const failCls = (!sr.isEmpty && !sr.isPass && subj.mode === 'marks') ? "bg-rose-50 text-rose-800 font-bold" : "";
+
+            return `
+              <tr class="text-xs ${failCls}">
+                <td class="p-1.5 border border-slate-400 text-center">${idx + 1}</td>
+                <td class="p-1.5 border border-slate-400 font-semibold">${escapeHtml(subj.name)}</td>
+                ${perExamTds}
+                <td class="p-1.5 border border-slate-400 text-center font-bold">${totStr}</td>
+                <td class="p-1.5 border border-slate-400 text-center font-extrabold">${avgStr}</td>
+                <td class="p-1.5 border border-slate-400 text-center font-bold">${sr.isEmpty ? '-' : sr.grade}</td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          tableHeaderHTML = `
+            <tr class="bg-emerald-950 text-white text-xs">
+              <th class="p-2 border border-slate-700 text-center w-12">अ.क्र.</th>
+              <th class="p-2 border border-slate-700 text-left">विषयाचे नाव</th>
+              <th class="p-2 border border-slate-700 text-center">कमाल गुण</th>
+              <th class="p-2 border border-slate-700 text-center">लेखी / भाग १</th>
+              <th class="p-2 border border-slate-700 text-center">तोंडी / प्रात्य.</th>
+              <th class="p-2 border border-slate-700 text-center bg-emerald-800">एकूण प्राप्त गुण</th>
+              <th class="p-2 border border-slate-700 text-center">श्रेणी</th>
+            </tr>
+          `;
+
+          tableRowsHTML = appState.subjects.map((subj, idx) => {
+            const sr = evalData.subjectResults[subj.id];
+            const lim = getExamSubjectMax(targetExam, subj);
+            const failCls = (!sr.isEmpty && !sr.isPass && subj.mode === 'marks') ? "bg-rose-50 text-rose-800 font-bold" : "";
+            const totDisplay = sr.isAB ? "AB" : (sr.isEmpty ? "-" : (subj.mode === 'grade' ? `${sr.grade} (${sr.total})` : sr.total));
+
+            return `
+              <tr class="text-xs ${failCls}">
+                <td class="p-2 border border-slate-400 text-center">${idx + 1}</td>
+                <td class="p-2 border border-slate-400 font-semibold">${escapeHtml(subj.name)}</td>
+                <td class="p-2 border border-slate-400 text-center">${lim.totalMax}</td>
+                <td class="p-2 border border-slate-400 text-center">${sr.wRaw === "" ? "-" : escapeHtml(sr.wRaw)}</td>
+                <td class="p-2 border border-slate-400 text-center">${lim.oMax > 0 ? (sr.oRaw === "" ? "-" : escapeHtml(sr.oRaw)) : "-"}</td>
+                <td class="p-2 border border-slate-400 text-center font-extrabold">${totDisplay}</td>
+                <td class="p-2 border border-slate-400 text-center font-bold">${sr.isEmpty ? "-" : sr.grade}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        const bestOf5Note = (appState.meta.bestOf5 && evalData.droppedSubjectName !== "-")
+          ? `<span class="text-[11px] text-emerald-900 font-semibold">(Best of 5 नियमानुसार वगळलेला विषय: ${escapeHtml(evalData.droppedSubjectName)})</span>`
+          : "";
+
+        const gradeLegendBlock = (m.optShowGradeTable !== false) ? buildReportCardGradeLegendHTML(m.std) : "";
+        const reopenNoteBlock = (m.optShowNote !== false && m.noteCustomText)
+          ? `<div class="text-[11px] font-bold text-emerald-950 border border-emerald-700 rounded-lg px-3 py-2 mb-3 bg-amber-50/70">
+               ${escapeHtml(m.noteCustomText)}
+             </div>`
+          : "";
+
+        return `
+          <div class="report-card-box print-page-break bg-white rounded-2xl shadow-md border-2 border-emerald-900 p-5 sm:p-6 max-w-4xl mx-auto">
+            <div>
+              <!-- Card Header -->
+              <div class="flex items-center justify-between gap-3 border-b-2 border-emerald-900 pb-3 mb-3.5">
+                <div class="w-16 h-16 shrink-0 flex items-center justify-center bg-white rounded-xl border border-slate-300 p-1 overflow-hidden">
+                  <img src="${leftLogo}" alt="शाळा लोगो" class="w-full h-full object-contain">
+                </div>
+                <div class="text-center flex-1">
+                  <p class="text-xs font-bold text-emerald-900">${escapeHtml(m.sanstha)}</p>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${escapeHtml(m.school)}</h2>
+                  ${m.indexNo ? `<p class="text-[11px] text-slate-600">शाळा संकेतांक: ${escapeHtml(m.indexNo)}</p>` : ''}
+                  <div class="inline-block mt-1 px-4 py-0.5 rounded-full bg-emerald-900 text-white text-xs font-bold">
+                    ${escapeHtml(cardHeading)} • शैक्षणिक वर्ष: ${escapeHtml(m.year)}
+                  </div>
+                </div>
+                ${rightLogoHTML}
+              </div>
+
+              <!-- Student Info Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-300 text-xs mb-3.5">
+                <div class="col-span-2">
+                  <span class="text-slate-500">विद्यार्थ्याचे पूर्ण नाव:</span>
+                  <p class="font-extrabold text-sm text-slate-950">${escapeHtml(student.name)}</p>
+                </div>
+                <div>
+                  <span class="text-slate-500">परीक्षा / हजेरी क्रमांक:</span>
+                  <p class="font-extrabold text-sm text-emerald-900">${escapeHtml(student.roll)}</p>
+                </div>
+                <div>
+                  <span class="text-slate-500">इयत्ता व तुकडी:</span>
+                  <p class="font-extrabold text-sm text-slate-900">${escapeHtml(m.std)} (${escapeHtml(m.div)})</p>
+                </div>
+              </div>
+
+              <!-- Subject Marks Table -->
+              <div class="overflow-x-auto mb-3.5">
+                <table class="w-full border-collapse">
+                  <thead>${tableHeaderHTML}</thead>
+                  <tbody>${tableRowsHTML}</tbody>
+                </table>
+              </div>
+
+              <!-- Result Summary Footer Box -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 bg-emerald-50/70 p-3 rounded-xl border border-emerald-800 text-xs mb-3">
+                <div>
+                  <span class="text-slate-600">एकूण प्राप्त गुण:</span>
+                  <p class="font-extrabold text-sm text-slate-950">${evalData.effectiveObtained} / ${evalData.effectiveMax}</p>
+                </div>
+                <div>
+                  <span class="text-slate-600">एकूण टक्केवारी व श्रेणी:</span>
+                  <p class="font-extrabold text-sm text-emerald-900">${evalData.status === 'AB' ? 'AB' : evalData.percentage.toFixed(2) + '% (' + evalData.overallGrade + ')'}</p>
+                </div>
+                <div>
+                  <span class="text-slate-600">अंतिम निकाल शेरा:</span>
+                  <p class="font-extrabold text-sm ${evalData.status === 'PASS' ? 'text-emerald-800' : 'text-rose-700'}">${evalData.statusLabel}</p>
+                </div>
+                <div>
+                  <span class="text-slate-600">वर्गातील गुणवत्ता क्रमांक:</span>
+                  <p class="font-extrabold text-sm text-slate-950">${evalData.rank}</p>
+                </div>
+                ${bestOf5Note ? `<div class="col-span-2 sm:col-span-4 pt-1 border-t border-emerald-200">${bestOf5Note}</div>` : ''}
+              </div>
+
+              ${gradeLegendBlock}
+              ${reopenNoteBlock}
+            </div>
+
+            <!-- Selected Official Signatures -->
+            ${buildSignaturesHTML(m)}
+          </div>
+        `;
+      }
+
+      function renderReportCards(renderAllStudents = false) {
+        const cardPaperSel = document.getElementById('cardPaperSizeSelect');
+        if (cardPaperSel) cardPaperSel.value = appState.meta.paperSize || "A4";
+        const gTog = document.getElementById('cardToggleGradeTable');
+        if (gTog) gTog.checked = appState.meta.optShowGradeTable !== false;
+        const nTog = document.getElementById('cardToggleNote');
+        if (nTog) nTog.checked = appState.meta.optShowNote !== false;
+
+        const mode = document.getElementById('cardExamSelect')?.value || activeExamId;
+        const evalList = getEvaluatedList(mode);
+        const rankMap = {};
+        evalList.forEach(r => rankMap[r.student.id] = r.rank);
+
+        const container = document.getElementById('reportCardsContainer');
+        if (renderAllStudents) {
+          container.innerHTML = appState.students.map(st => buildSingleReportCardHTML(st, mode, rankMap)).join('');
+          return;
+        }
+
+        const stId = document.getElementById('cardStudentSelect')?.value;
+        const student = appState.students.find(s => s.id === stId) || appState.students[0];
+        if (!student) {
+          container.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">विद्यार्थी यादी रिकामी आहे.</p>`;
+          return;
+        }
+        container.innerHTML = buildSingleReportCardHTML(student, mode, rankMap);
+      }
+
+      function changeCardStudent(delta) {
+        const sel = document.getElementById('cardStudentSelect');
+        if (!sel || sel.options.length === 0) return;
+        let next = sel.selectedIndex + delta;
+        if (next < 0) next = sel.options.length - 1;
+        if (next >= sel.options.length) next = 0;
+        sel.selectedIndex = next;
+        renderReportCards(false);
+      }
+
+      function printSingleCard() {
+        renderReportCards(false);
+        applyPrintPageCSS(true);
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => applyPrintPageCSS(false), 300);
+        }, 150);
+      }
+
+      function printAllCards() {
+        renderReportCards(true);
+        applyPrintPageCSS(true);
+        setTimeout(() => {
+          window.print();
+          setTimeout(() => {
+            applyPrintPageCSS(false);
+            renderReportCards(false);
+          }, 350);
+        }, 200);
+      }
+
+      function printSheetSection() {
+        applyPrintPageCSS(false);
+        window.print();
+      }
+
+      // ==================== 16. SUMMARY & MERIT LIST ====================
+      function renderSummaryTab() {
+        const mode = document.getElementById('summaryExamSelect')?.value || activeExamId;
+        const evalList = getEvaluatedList(mode);
+        const examObj = mode === "ANNUAL" ? { name: "एकत्रित वार्षिक निकाल (संकलित)" } : (appState.exams.find(e => e.id === mode) || appState.exams[0]);
+
+        document.getElementById('summaryLetterhead').innerHTML = buildPrintLetterheadHTML(`${examObj.name} — निकाल गोषवारा व गुणवत्ता यादी`);
+
+        document.getElementById('summarySubjectBody').innerHTML = appState.subjects.map(subj => {
+          let appC = 0, passC = 0, failC = 0, abC = 0, topperName = "-", topperVal = -1;
+          evalList.forEach(r => {
+            const sr = r.subjectResults[subj.id];
+            if (sr.isEmpty || sr.isAB) {
+              abC++;
+            } else {
+              appC++;
+              if (sr.isPass) passC++;
+              else failC++;
+              if (sr.total > topperVal) {
+                topperVal = sr.total;
+                topperName = `${r.student.name} (${sr.total}/${sr.max})`;
+              }
+            }
+          });
+          const pct = appC > 0 ? ((passC / appC) * 100).toFixed(2) + "%" : "0.00%";
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="p-2 border border-slate-200 font-bold">${escapeHtml(subj.name)}</td>
+              <td class="p-2 border border-slate-200 text-center">${appC}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold text-emerald-700">${passC}</td>
+              <td class="p-2 border border-slate-200 text-center font-bold text-rose-700">${failC}</td>
+              <td class="p-2 border border-slate-200 text-center">${abC}</td>
+              <td class="p-2 border border-slate-200 text-center font-extrabold">${pct}</td>
+              <td class="p-2 border border-slate-200 text-xs font-semibold text-emerald-950">${escapeHtml(topperName)}</td>
+              <td class="p-2 border border-slate-200 text-xs">${escapeHtml(subj.teacher || '-')}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const passMin = getPassingThreshold(appState.meta.std);
+        const buckets = [
+          { label: "विशेष प्राविण्य (७५% व त्यापेक्षा जास्त)", min: 75, max: 101 },
+          { label: "प्रथम श्रेणी (६०% ते ७४.९९%)", min: 60, max: 75 },
+          { label: "द्वितीय श्रेणी (४५% ते ५९.९९%)", min: 45, max: 60 },
+          { label: `उत्तीर्ण श्रेणी (${passMin === 32.5 ? '३३%' : '३५%'} ते ४४.९९%)`, min: passMin, max: 45 }
+        ];
+
+        document.getElementById('percentageDistBox').innerHTML = `
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr class="bg-emerald-900 text-white">
+                <th class="p-2 border border-emerald-800 text-left">श्रेणी / टक्केवारी गट</th>
+                <th class="p-2 border border-emerald-800 text-center">मुले (B)</th>
+                <th class="p-2 border border-emerald-800 text-center">मुली (G)</th>
+                <th class="p-2 border border-emerald-800 text-center">एकूण</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${buckets.map(b => {
+                const items = evalList.filter(r => r.status === "PASS" && r.percentage >= b.min && r.percentage < b.max);
+                const boys = items.filter(r => r.student.gen === "B").length;
+                const girls = items.filter(r => r.student.gen === "G").length;
+                return `
+                  <tr>
+                    <td class="p-2 border border-slate-200 font-semibold">${b.label}</td>
+                    <td class="p-2 border border-slate-200 text-center">${boys}</td>
+                    <td class="p-2 border border-slate-200 text-center">${girls}</td>
+                    <td class="p-2 border border-slate-200 text-center font-extrabold text-emerald-900">${items.length}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        `;
+
+        const topAll = evalList.filter(r => r.status === "PASS").sort((a, b) => b.percentage - a.percentage).slice(0, 3);
+        const topRes = evalList.filter(r => r.status === "PASS" && r.student.cat === 1).sort((a, b) => b.percentage - a.percentage).slice(0, 3);
+
+        const renderMeritSubTable = (title, list) => `
+          <div>
+            <p class="text-xs font-extrabold text-emerald-950 mb-1.5">${title}</p>
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-800">
+                  <th class="p-1.5 border border-slate-300 text-center w-14">क्रमांक</th>
+                  <th class="p-1.5 border border-slate-300 text-left">विद्यार्थ्याचे नाव</th>
+                  <th class="p-1.5 border border-slate-300 text-center">गुण</th>
+                  <th class="p-1.5 border border-slate-300 text-center">टक्केवारी</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map((r, i) => `
+                  <tr>
+                    <td class="p-1.5 border border-slate-300 text-center font-extrabold">${i + 1}</td>
+                    <td class="p-1.5 border border-slate-300 font-semibold">${escapeHtml(r.student.name)}</td>
+                    <td class="p-1.5 border border-slate-300 text-center">${r.effectiveObtained}/${r.effectiveMax}</td>
+                    <td class="p-1.5 border border-slate-300 text-center font-bold text-emerald-800">${r.percentage.toFixed(2)}%</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="4" class="p-2 border border-slate-300 text-center text-slate-400">उत्तीर्ण विद्यार्थी उपलब्ध नाहीत</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        document.getElementById('meritListBox').innerHTML =
+          renderMeritSubTable("सर्वसाधारण गट (प्रथम ३)", topAll) +
+          renderMeritSubTable("मागासवर्गीय गट (प्रवर्ग = 1 प्रथम ३)", topRes);
+      }
+
+      // ==================== 17. EXPORT / IMPORT / DEMO RESET ====================
+      function exportCSV() {
+        const mode = activeExamId;
+        const evalList = getEvaluatedList(mode);
+        const headers = ["Roll", "Name", "Category", "Gender", ...appState.subjects.map(s => s.name), "Total", "Max", "Percentage", "Grade", "Result", "Rank"];
+        const rows = evalList.map(r => [
+          r.student.roll,
+          `"${r.student.name}"`,
+          r.student.cat,
+          r.student.gen,
+          ...appState.subjects.map(s => {
+            const sr = r.subjectResults[s.id];
+            return sr.isAB ? "AB" : (sr.isEmpty ? "" : sr.total);
+          }),
+          r.effectiveObtained,
+          r.effectiveMax,
+          r.percentage.toFixed(2),
+          r.overallGrade,
+          `"${r.statusLabel}"`,
+          r.rank
+        ]);
+
+        const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Result_${appState.meta.std}_${mode}.csv`;
+        a.click();
+        showToast("📥 CSV निकाल फाईल डाउनलोड झाली!");
+      }
+
+      function exportJSON() {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `NIKAL_SOFTWARE_SUDARSHAN_ATOLE_Backup_${appState.meta.year}.json`;
+        a.click();
+        showToast("💾 संपूर्ण डेटा बॅकअप (JSON) डाउनलोड झाला!");
+      }
+
+      function importJSON(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          try {
+            const data = JSON.parse(e.target.result);
+            if (data && data.meta && data.exams && data.subjects && data.students) {
+              const defMeta = createDefaultState().meta;
+              data.meta = Object.assign({}, defMeta, data.meta);
+              appState = data;
+              activeExamId = appState.exams[0]?.id || "ANNUAL";
+              saveState();
+              populateAllDropdowns();
+              renderAll();
+              showToast("📂 JSON बॅकअप यशस्वीरित्या रिस्टोअर झाला!");
+            } else {
+              showToast("⚠️ अवैध बॅकअप फाईल.");
+            }
+          } catch (err) {
+            showToast("⚠️ फाईल वाचताना त्रुटी आली.");
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      function confirmLoadDemoData() {
+        openConfirmModal(
+          "मूळ नमुना डेटा रिसेट करा",
+          "सध्याचा सर्व डेटा पुसून मूळ नमुना विद्यार्थी (तनया, करण, ज्ञानराज, ज्ञानेश्वरी) व शिक्षक (सुदर्शन, स्वाती, सीमा, देविदास) डेटा लोड करायचा का?",
+          () => {
+            appState = createDefaultState();
+            activeExamId = appState.exams[0].id;
+            saveState();
+            populateAllDropdowns();
+            renderAll();
+            showToast("🔄 मूळ नमुना डेटा लोड झाला!");
+          }
+        );
+      }
+
+      // ==================== 18. MASTER RENDER & PUBLIC HANDLERS ====================
+      function renderAll() {
+        enforceSoftwareIdentity();
+        renderTopHeader();
+        renderDashboard();
+        renderSchoolSetup();
+        renderExamAndSubjectConfig();
+        renderRosterTable();
+        renderMarkEntryGrid();
+        renderExamResultTable();
+        renderConsolidatedTable();
+        renderReportCards(false);
+        renderSummaryTab();
+      }
+
+      // Expose only clean event handlers on window while keeping core engine & state private inside IIFE
+      Object.assign(window, {
+        switchTab,
+        syncExamSelection,
+        renderQuickLookup,
+        openSelectedMarksheet,
+        saveSchoolMeta,
+        onStandardPresetPrompt,
+        applyStandardTemplate,
+        uploadLogoImage,
+        setBuiltInLogo,
+        toggleRightLogoVisibility,
+        clearRightLogo,
+        setPaperSize,
+        syncGradeTableToggle,
+        syncNoteToggle,
+        updateExamField,
+        addExam,
+        deleteExam,
+        updateSubjectField,
+        addSubject,
+        deleteSubject,
+        toggleBestOf5,
+        renderRosterTable,
+        updateStudentField,
+        addNewStudent,
+        quickAddStudentSubmit,
+        deleteStudent,
+        openBulkModal,
+        closeBulkModal,
+        downloadSampleCSV,
+        handleBulkCsvFile,
+        processBulkStudents,
+        renderMarkEntryGrid,
+        onMarkCellChange,
+        handleGridNav,
+        renderExamResultTable,
+        renderConsolidatedTable,
+        renderReportCards,
+        changeCardStudent,
+        printSingleCard,
+        printAllCards,
+        printSheetSection,
+        exportCSV,
+        exportJSON,
+        importJSON,
+        confirmLoadDemoData,
+        closeConfirmModal
+      });
+
+      // Boot Application
+      applyPrintPageCSS(false);
+      populateAllDropdowns();
+      switchTab('dashboard');
+    })();
+  </script>
+</body>
+</html>

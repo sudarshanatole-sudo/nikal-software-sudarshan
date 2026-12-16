@@ -1,0 +1,15 @@
+{
+  "name": "nikal-software-sudarshan-atole",
+  "version": "1.0.0",
+  "description": "NIKAL SOFTWARE _ SUDARSHAN ATOLE - Maharashtra School Result Management App (Std 1 to 12)",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:init": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
